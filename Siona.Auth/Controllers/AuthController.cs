@@ -6,71 +6,75 @@ using System.Security.Claims;
 
 namespace Siona.Auth.Controllers
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    [Authorize]
-    public class AuthController : ControllerBase
-    {
-        private readonly IAuthService _authService;
+	[ApiController]
+	[Route("api/[controller]")]
+	[Authorize]
+	public class AuthController(IAuthService authService) : ControllerBase
+	{
+		private readonly IAuthService _authService = authService;
 
-        public AuthController(IAuthService authService)
-        {
-            _authService = authService;
-        }
+		[HttpPost("login")]
+		public async Task<IActionResult> Login()
+		{
+			if (!ModelState.IsValid)
+				return BadRequest(ModelState);
 
-        // 🔐 Nuevo endpoint combinado
-        [HttpPost("login")]
-        public async Task<IActionResult> Login()
-        {
-            var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
-            var device = Request.Headers["User-Agent"].ToString();
-            var response = await _authService.LoginAsync(User, ip, device);
+			var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+			var device = Request.Headers.UserAgent.ToString();
 
-            return Ok(response);
-        }
+			// Puedes pasar el token de Graph a tu servicio
+			var response = await _authService.LoginAsync(User, ip, device);
 
-        // 🧾 Registro o actualización de usuario (útil para otros flujos)
-        [HttpPost("register-or-update")]
-        public async Task<IActionResult> RegisterOrUpdateUser([FromBody] UserDto userDto)
-        {
-            var userId = await _authService.RegisterOrUpdateUserAsync(userDto);
-            return Ok(new { userId });
-        }
+			return Ok(response);
+		}
 
-        // 🟢 Iniciar sesión (si se quiere usar por separado)
-        [HttpPost("start-session")]
-        public async Task<IActionResult> StartSession([FromBody] SessionDto sessionDto)
-        {
-            var sessionId = await _authService.CreateSessionAsync(sessionDto);
-            return Ok(new { sessionId });
-        }
+		[HttpPut("user")]
+		public async Task<IActionResult> RegisterOrUpdateUser([FromBody] UserDto userDto)
+		{
+			if (!ModelState.IsValid)
+				return BadRequest(ModelState);
 
-        // 🔴 Finalizar sesión
-        [HttpPost("end-session")]
-        public async Task<IActionResult> EndSession([FromBody] LogoutDto logoutDto)
-        {
-            await _authService.EndSessionAsync(logoutDto);
-            return NoContent();
-        }
+			var userId = await _authService.RegisterOrUpdateUserAsync(userDto);
+			return Ok(new { userId });
+		}
 
-        // 👤 Obtener información del usuario autenticado
-        [HttpGet("me")]
-        public IActionResult GetCurrentUser()
-        {
-            var claimsIdentity = User.Identity as ClaimsIdentity;
-            if (claimsIdentity == null || !claimsIdentity.IsAuthenticated)
-                return Unauthorized();
+		[HttpPost("session")]
+		public async Task<IActionResult> StartSession([FromBody] SessionDto sessionDto)
+		{
+			if (!ModelState.IsValid)
+				return BadRequest(ModelState);
 
-            var email = claimsIdentity.FindFirst(ClaimTypes.Email)?.Value;
-            var name = claimsIdentity.FindFirst(ClaimTypes.Name)?.Value;
-            var azureId = claimsIdentity.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+			var sessionId = await _authService.CreateSessionAsync(sessionDto);
+			return Ok(new { sessionId });
+		}
 
-            return Ok(new
-            {
-                AzureId = azureId,
-                Name = name,
-                Email = email
-            });
-        }
-    }
+		[HttpDelete("session")]
+		public async Task<IActionResult> EndSession([FromQuery] int userId, [FromQuery] int sessionId, [FromQuery] string reason)
+		{
+			if (!ModelState.IsValid)
+				return BadRequest(ModelState);
+
+			var logoutDto = new LogoutDto { UserId = userId, SessionId = sessionId, Reason = reason };
+			await _authService.EndSessionAsync(logoutDto);
+			return NoContent();
+		}
+
+		[HttpGet("user")]
+		public IActionResult GetCurrentUser()
+		{
+			if (User.Identity is not ClaimsIdentity claimsIdentity || !claimsIdentity.IsAuthenticated)
+				return Unauthorized();
+
+			var email = claimsIdentity.FindFirst(ClaimTypes.Email)?.Value;
+			var name = claimsIdentity.FindFirst(ClaimTypes.Name)?.Value;
+			var azureId = claimsIdentity.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+			return Ok(new
+			{
+				AzureId = azureId,
+				Name = name,
+				Email = email
+			});
+		}
+	}
 }

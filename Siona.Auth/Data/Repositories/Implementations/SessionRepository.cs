@@ -5,16 +5,11 @@ using Siona.Auth.Models.Entities;
 
 namespace Siona.Auth.Data.Repositories.Implementations
 {
-    public class SessionRepository : ISessionRepository
+    public class SessionRepository(AuthDbContext context) : ISessionRepository
     {
-        private readonly ApplicationDbContext _context;
+        private readonly AuthDbContext _context = context;
 
-        public SessionRepository(ApplicationDbContext context)
-        {
-            _context = context;
-        }
-
-        public async Task<UserSession> CreateSessionAsync(UserSession session)
+		public async Task<UserSession> CreateSessionAsync(UserSession session)
         {
             _context.UserSessions.Add(session);
             await SaveChangesAsync();
@@ -29,13 +24,13 @@ namespace Siona.Auth.Data.Repositories.Implementations
         public async Task<IEnumerable<UserSession>> GetActiveSessionsByUserIdAsync(int userId)
         {
             return await _context.UserSessions
-                .Where(s => s.UserId == userId && s.SessionEnd == null)
+                .Where(s => s.UserId == userId && s.SessionEnd != null)
                 .ToListAsync();
         }
 
         public async Task EndSessionAsync(UserSession session)
         {
-            session.SessionEnd = DateTime.UtcNow;
+            session.SessionEnd = DateTime.Now;
             _context.UserSessions.Update(session);
             await SaveChangesAsync();
         }

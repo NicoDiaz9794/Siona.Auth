@@ -3,12 +3,9 @@ using Siona.Auth.Models.Entities;
 
 namespace Siona.Auth.Data.Context
 {
-    public class ApplicationDbContext : DbContext
+    public class AuthDbContext(DbContextOptions<AuthDbContext> options) : DbContext(options)
     {
-        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
-            : base(options) { }
-
-        public DbSet<User> Users { get; set; }
+		public DbSet<User> Users { get; set; }
         public DbSet<UserSession> UserSessions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -37,9 +34,9 @@ namespace Siona.Auth.Data.Context
             {
                 entity.ToTable("User_Sessions");
                 entity.HasKey(e => e.SessionId);
-                entity.Property(e => e.SessionToken).HasMaxLength(255);
-                entity.Property(e => e.SessionIp).HasMaxLength(45);
-                entity.Property(e => e.SessionDeviceInfo).HasMaxLength(45);
+				entity.Property(e => e.SessionToken).HasColumnType("nvarchar(max)");
+				entity.Property(e => e.SessionIp).HasMaxLength(45);
+                entity.Property(e => e.SessionDeviceInfo).HasMaxLength(225);
                 entity.Property(e => e.SessionCreationDate).HasDefaultValueSql("GETDATE()");
                 entity.Property(e => e.SessionTimestamp).IsRowVersion();
 

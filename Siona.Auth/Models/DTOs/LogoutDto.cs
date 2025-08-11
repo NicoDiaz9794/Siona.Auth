@@ -2,6 +2,8 @@
 {
     public class LogoutDto
     {
-        public int SessionId { get; set; }
+		public int UserId { get; set; }
+		public int SessionId { get; set; }
+        public string Reason { get; set; } = string.Empty;
     }
 }

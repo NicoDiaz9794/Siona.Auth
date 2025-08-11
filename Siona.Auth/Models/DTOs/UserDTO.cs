@@ -2,11 +2,13 @@
 {
     public class UserDto
     {
-        public string AzureId { get; set; } = null!;
-        public string UserName { get; set; } = null!;
-        public string UserSurname { get; set; } = null!;
-        public string UserEmail { get; set; } = null!;
-        public string? UserJobTitle { get; set; }
-        public string? UserDepartment { get; set; }
-    }
+        public string AzureId { get; set; } = string.Empty;
+        public string UserName { get; set; } = string.Empty;
+		public string UserSurname { get; set; } = string.Empty;
+		public string UserEmail { get; set; } = string.Empty;
+		public string UserJobTitle { get; set; } = string.Empty;
+		public string UserDepartment { get; set; } = string.Empty;
+		public string AccessToken { get; set; } = string.Empty;
+
+	}
 }

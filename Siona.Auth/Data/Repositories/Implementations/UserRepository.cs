@@ -5,16 +5,11 @@ using Siona.Auth.Models.Entities;
 
 namespace Siona.Auth.Data.Repositories.Implementations
 {
-    public class UserRepository : IUserRepository
+    public class UserRepository(AuthDbContext context) : IUserRepository
     {
-        private readonly ApplicationDbContext _context;
+        private readonly AuthDbContext _context = context;
 
-        public UserRepository(ApplicationDbContext context)
-        {
-            _context = context;
-        }
-
-        public async Task<User?> GetByAzureIdAsync(string azureId)
+		public async Task<User?> GetByAzureIdAsync(string azureId)
         {
             return await _context.Users.FirstOrDefaultAsync(u => u.AzureId == azureId);
         }

@@ -3,17 +3,16 @@
     public class User
     {
         public int UserId { get; set; }
-        public string AzureId { get; set; } = null!;
-        public string UserName { get; set; } = null!;
-        public string UserSurname { get; set; } = null!;
-        public string UserEmail { get; set; } = null!;
-        public string? UserJobTitle { get; set; }
-        public string? UserDepartment { get; set; }
-        public bool UserActive { get; set; } = true;
-        public DateTime UserCreationDate { get; set; } = DateTime.UtcNow;
+        public string AzureId { get; set; } = string.Empty;
+		public string UserName { get; set; } = string.Empty;
+		public string UserSurname { get; set; } = string.Empty;
+		public string UserEmail { get; set; } = string.Empty;
+		public string UserJobTitle { get; set; } = string.Empty;
+		public string UserDepartment { get; set; } = string.Empty;
+		public bool UserActive { get; set; } = true;
+        public DateTime UserCreationDate { get; set; } = DateTime.Now;
         public DateTime? UserModificationDate { get; set; }
         public byte[]? UserTimestamp { get; set; }
-
-        public ICollection<UserSession> Sessions { get; set; } = new List<UserSession>();
+        public ICollection<UserSession> Sessions { get; set; } = [];
     }
 }
