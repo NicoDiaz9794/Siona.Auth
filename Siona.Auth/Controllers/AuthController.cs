@@ -21,10 +21,7 @@ namespace Siona.Auth.Controllers
 
 			var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
 			var device = Request.Headers.UserAgent.ToString();
-
-			// Puedes pasar el token de Graph a tu servicio
 			var response = await _authService.LoginAsync(User, ip, device);
-
 			return Ok(response);
 		}
 

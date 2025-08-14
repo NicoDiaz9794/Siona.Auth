@@ -123,10 +123,10 @@ namespace Siona.Auth.Services.Implementations
 		public async Task<LoginResponceDto> LoginAsync(ClaimsPrincipal user, string? ip, string deviceInfo)
 		{
 			if (user.Identity is not ClaimsIdentity claims || !claims.IsAuthenticated)
-				throw new UnauthorizedAccessException("Token inválido.");
+				throw new UnauthorizedAccessException("Invalid token.");
 
 			if (CurrentUser == null)
-				throw new UnauthorizedAccessException("No se pudo obtener el usuario del contexto.");
+				throw new UnauthorizedAccessException("Could not get user from context.");
 
 			var azureId = CurrentUser.GetAzureId();
 			var name = CurrentUser.GetFullName();
@@ -137,7 +137,7 @@ namespace Siona.Auth.Services.Implementations
 			string accessToken = authorizationHeader?.Replace("Bearer ", "", StringComparison.OrdinalIgnoreCase) ?? string.Empty;
 
 			if (string.IsNullOrEmpty(azureId) || string.IsNullOrEmpty(email))
-				throw new ArgumentException("Faltan claims requeridos.");
+				throw new ArgumentException("Required claims are missing.");
 
 			var userDto = new UserDto
 			{

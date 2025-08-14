@@ -122,4 +122,5 @@ app.UseAuthorization();
 
 // Rutas
 app.MapControllers();
+app.UsePathBase("/Auth");
 app.Run();
