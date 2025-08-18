@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Siona.Auth.Models.DTOs;
 using Siona.Auth.Services.Interfaces;
-using System.Security.Claims;
+using Siona.Auth.Models.Request;
 
 namespace Siona.Auth.Controllers
 {
@@ -14,14 +14,15 @@ namespace Siona.Auth.Controllers
 		private readonly IAuthService _authService = authService;
 
 		[HttpPost("login")]
-		public async Task<IActionResult> Login()
+		public async Task<IActionResult> Login([FromBody] LoginRequest request)
 		{
 			if (!ModelState.IsValid)
 				return BadRequest(ModelState);
 
 			var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
 			var device = Request.Headers.UserAgent.ToString();
-			var response = await _authService.LoginAsync(User, ip, device);
+
+			var response = await _authService.LoginAsync(User, ip, device, request.GraphAccessToken);
 			return Ok(response);
 		}
 
@@ -54,24 +55,6 @@ namespace Siona.Auth.Controllers
 			var logoutDto = new LogoutDto { UserId = userId, SessionId = sessionId, Reason = reason };
 			await _authService.EndSessionAsync(logoutDto);
 			return NoContent();
-		}
-
-		[HttpGet("user")]
-		public IActionResult GetCurrentUser()
-		{
-			if (User.Identity is not ClaimsIdentity claimsIdentity || !claimsIdentity.IsAuthenticated)
-				return Unauthorized();
-
-			var email = claimsIdentity.FindFirst(ClaimTypes.Email)?.Value;
-			var name = claimsIdentity.FindFirst(ClaimTypes.Name)?.Value;
-			var azureId = claimsIdentity.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-			return Ok(new
-			{
-				AzureId = azureId,
-				Name = name,
-				Email = email
-			});
 		}
 	}
 }

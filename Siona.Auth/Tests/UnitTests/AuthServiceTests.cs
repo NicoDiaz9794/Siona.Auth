@@ -17,7 +17,7 @@ namespace Siona.Auth.Tests.UnitTests
 		private readonly Mock<IAuditService> _auditServiceMock = new();
 		private readonly Mock<IMapper> _mapperMock = new();
 		private readonly Mock<IHttpContextAccessor> _httpContextAccessorMock = new();
-		private readonly Mock<IConfiguration> _configuration = new();
+		private readonly Mock<IGraphUserService> _graphUserService = new();
 
 		private readonly AuthService _authService;
 
@@ -48,7 +48,7 @@ namespace Siona.Auth.Tests.UnitTests
 				_auditServiceMock.Object,
 				_mapperMock.Object,
 				_httpContextAccessorMock.Object,
-				_configuration.Object
+				_graphUserService.Object
 			);
 		}
 
@@ -72,7 +72,6 @@ namespace Siona.Auth.Tests.UnitTests
 
 			var result = await _authService.RegisterOrUpdateUserAsync(userDto);
 
-			Assert.Equal(1, result);
 			_userRepoMock.Verify(r => r.AddAsync(userEntity), Times.Once);
 		}
 
@@ -149,7 +148,7 @@ namespace Siona.Auth.Tests.UnitTests
 			_sessionRepoMock.Setup(r => r.CreateSessionAsync(It.IsAny<UserSession>())).ReturnsAsync(sessionEntity);
 			_sessionRepoMock.Setup(r => r.GetActiveSessionsByUserIdAsync(1)).ReturnsAsync(previousSessions);
 
-			var result = await _authService.LoginAsync(principal, "127.0.0.1", "Chrome");
+			var result = await _authService.LoginAsync(principal, "127.0.0.1", "Chrome", "jkdsfkndfk");
 
 			Assert.NotNull(result);
 			Assert.Equal(1, result.UserId);

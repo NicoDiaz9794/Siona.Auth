@@ -1,11 +1,9 @@
 ﻿using AutoMapper;
-using Newtonsoft.Json;
 using Siona.Auth.Data.Repositories.Interfaces;
 using Siona.Auth.Extensions;
 using Siona.Auth.Models.DTOs;
 using Siona.Auth.Models.Entities;
 using Siona.Auth.Services.Interfaces;
-using System.Net.Http.Headers;
 using System.Security.Claims;
 
 namespace Siona.Auth.Services.Implementations
@@ -16,19 +14,18 @@ namespace Siona.Auth.Services.Implementations
 		IAuditService auditService,
 		IMapper mapper,
 		IHttpContextAccessor httpContextAccessor,
-		IConfiguration configuration) : IAuthService
+		IGraphUserService graphUserService) : IAuthService
 	{
 		private readonly IUserRepository _userRepository = userRepository;
 		private readonly ISessionRepository _sessionRepository = sessionRepository;
 		private readonly IAuditService _auditService = auditService;
 		private readonly IMapper _mapper = mapper;
 		private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
-		private readonly IConfiguration _configuration = configuration;
-
+		private readonly IGraphUserService _graphUserService = graphUserService;
 
 		private ClaimsPrincipal? CurrentUser => _httpContextAccessor.HttpContext?.User;
 
-		public async Task<int> RegisterOrUpdateUserAsync(UserDto userDto)
+		public async Task<User> RegisterOrUpdateUserAsync(UserDto userDto)
 		{
 			try
 			{
@@ -43,12 +40,12 @@ namespace Siona.Auth.Services.Implementations
 					existingUser.UserModificationDate = DateTime.Now;
 
 					await _userRepository.UpdateAsync(existingUser);
-					return existingUser.UserId;
+					return existingUser;
 				}
 
 				var newUser = _mapper.Map<User>(userDto);
 				var createdUser = await _userRepository.AddAsync(newUser);
-				return createdUser.UserId;
+				return createdUser;
 			}
 			catch (Exception ex)
 			{
@@ -93,6 +90,7 @@ namespace Siona.Auth.Services.Implementations
 				{
 					"manual" => "User logged out",
 					"inactivity" => "User logged out by inactivity",
+					"inactive" => "User logged out because is not active",
 					_ => "Unknown logout reason"
 				};
 
@@ -120,60 +118,93 @@ namespace Siona.Auth.Services.Implementations
 			}
 		}
 
-		public async Task<LoginResponceDto> LoginAsync(ClaimsPrincipal user, string? ip, string deviceInfo)
+		public async Task<LoginResponseDto> LoginAsync(ClaimsPrincipal user, string? ip, string deviceInfo, string graphAccessToken)
 		{
 			if (user.Identity is not ClaimsIdentity claims || !claims.IsAuthenticated)
-				throw new UnauthorizedAccessException("Invalid token.");
+				throw new UnauthorizedAccessException("User is not authenticated.");
 
 			if (CurrentUser == null)
-				throw new UnauthorizedAccessException("Could not get user from context.");
+				throw new UnauthorizedAccessException("Could not retrieve user from context.");
 
-			var azureId = CurrentUser.GetAzureId();
-			var name = CurrentUser.GetFullName();
-			var email = CurrentUser.GetEmail();
-			var surname = CurrentUser.GetSurname() ?? string.Empty;
-			var givenName = CurrentUser.GetGivenName() ?? string.Empty;
+			var accessToken = GetAccessTokenFromHeader();
+			var userDto = await BuildUserDtoAsync(graphAccessToken, accessToken);
+
+			var userInfo = await RegisterOrUpdateUserAsync(userDto);
+
+			if (userInfo.UserActive == true)
+			{
+				var lastLogin = await GetLastLoginAsync(userInfo.UserId);
+				var sessionId = await CreateSessionAsync(new SessionDto
+				{
+					UserId = userInfo.UserId,
+					SessionToken = accessToken,
+					SessionIp = ip ?? "",
+					SessionDeviceInfo = deviceInfo
+				});
+
+				return BuildLoginResponse(userInfo, sessionId, lastLogin, ip, deviceInfo);
+			}
+			else
+			{
+				await EndSessionAsync(new LogoutDto
+				{
+					UserId = userInfo.UserId,
+					SessionId = 0,
+					Reason = "inactive"
+				});
+
+				return BuildLoginResponse(userInfo, 0, null, ip, deviceInfo);
+			}
+		}
+
+		private string GetAccessTokenFromHeader()
+		{
 			var authorizationHeader = _httpContextAccessor.HttpContext?.Request.Headers.Authorization.ToString();
-			string accessToken = authorizationHeader?.Replace("Bearer ", "", StringComparison.OrdinalIgnoreCase) ?? string.Empty;
+			return authorizationHeader?.Replace("Bearer ", "", StringComparison.OrdinalIgnoreCase) ?? string.Empty;
+		}
+
+		private async Task<UserDto> BuildUserDtoAsync(string graphAccessToken, string accessToken)
+		{
+			var azureId = CurrentUser?.GetAzureId();
+			var email = CurrentUser?.GetEmail();
+			var givenName = CurrentUser?.GetGivenName() ?? string.Empty;
+			var surname = CurrentUser?.GetSurname() ?? string.Empty;
 
 			if (string.IsNullOrEmpty(azureId) || string.IsNullOrEmpty(email))
 				throw new ArgumentException("Required claims are missing.");
 
-			var userDto = new UserDto
+			var graphUser = await _graphUserService.GetAuthenticatedUserAsync(graphAccessToken);
+
+			return new UserDto
 			{
 				AzureId = azureId,
 				UserEmail = email,
 				UserName = givenName,
 				UserSurname = surname,
-				UserJobTitle =  "",
-				UserDepartment = "",
-				AccessToken = accessToken,
+				UserJobTitle = graphUser.JobTitle,
+				UserDepartment = graphUser.Department,
+				AccessToken = accessToken
 			};
+		}
 
-			var userId = await RegisterOrUpdateUserAsync(userDto);
-
+		private async Task<DateTime?> GetLastLoginAsync(int userId)
+		{
 			var previousSessions = await _sessionRepository.GetActiveSessionsByUserIdAsync(userId);
-			var lastLogin = previousSessions
-					.OrderByDescending(s => s.SessionStart)
-					.FirstOrDefault()?.SessionStart;
+			return previousSessions.OrderByDescending(s => s.SessionStart).FirstOrDefault()?.SessionStart;
+		}
 
-			var sessionDto = new SessionDto
+		private LoginResponseDto BuildLoginResponse(User userInfo, int sessionId, DateTime? lastLogin, string? ip, string deviceInfo)
+		{
+			return new LoginResponseDto
 			{
-				UserId = userId,
-				SessionToken = accessToken,
-				SessionIp = ip ?? "",
-				SessionDeviceInfo = deviceInfo,
-			};
-
-			var sessionId = await CreateSessionAsync(sessionDto);
-
-			return new LoginResponceDto
-			{
-				UserId = userId,
+				UserId = userInfo.UserId,
 				SessionId = sessionId,
-				UserName = name,
-				UserMail = email,
+				UserName = CurrentUser.GetFullName(),
+				UserMail = userInfo.UserEmail,
+				UserJobTitle = userInfo.UserJobTitle,
+				UserDepartment = userInfo.UserDepartment,
 				LastLogin = lastLogin,
+				IsActive = userInfo.UserActive,
 				Ip = ip ?? "",
 				Device = deviceInfo
 			};

@@ -9,6 +9,7 @@ using Siona.Auth.Data.Repositories.Implementations;
 using Siona.Auth.Data.Repositories.Interfaces;
 using Siona.Auth.Mappings;
 using Siona.Auth.Middleware;
+using Siona.Auth.Models.Configurations;
 using Siona.Auth.Models.DTOs;
 using Siona.Auth.Services.Implementations;
 using Siona.Auth.Services.Interfaces;
@@ -28,6 +29,11 @@ builder.Host.UseSerilog();
 // DB Context
 builder.Services.AddDbContext<AuthDbContext>(options =>
 	options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// MicrosoftGraph
+builder.Services.Configure<MicrosoftGraphOptions>(
+	builder.Configuration.GetSection("MicrosoftGraph"));
+
 
 // AutoMapper 
 builder.Services.AddAutoMapper(typeof(MappingProfile));
@@ -71,6 +77,7 @@ builder.Services.AddCors(options =>
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddHttpClient();
+builder.Services.AddHttpClient<IGraphUserService, GraphUserService>();
 builder.Services.AddHttpContextAccessor();
 
 // Swagger + JWT Auth
