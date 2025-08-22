@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Siona.Auth.Migrations
 {
     /// <inheritdoc />
-    public partial class CreateTables : Migration
+    public partial class AddField : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -24,6 +24,7 @@ namespace Siona.Auth.Migrations
                     UserJobTitle = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     UserDepartment = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     UserActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    UserRole = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     UserCreationDate = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "GETDATE()"),
                     UserModificationDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UserTimestamp = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)

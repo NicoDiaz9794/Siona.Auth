@@ -8,6 +8,7 @@
 		public string UserEmail { get; set; } = string.Empty;
 		public string UserJobTitle { get; set; } = string.Empty;
 		public string UserDepartment { get; set; } = string.Empty;
+		public string UserRole { get; set; } = string.Empty;
 		public string AccessToken { get; set; } = string.Empty;
 
 	}

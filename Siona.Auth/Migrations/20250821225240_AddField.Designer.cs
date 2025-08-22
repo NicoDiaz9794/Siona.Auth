@@ -12,8 +12,8 @@ using Siona.Auth.Data.Context;
 namespace Siona.Auth.Migrations
 {
     [DbContext(typeof(AuthDbContext))]
-    [Migration("20250812231638_CreateTables")]
-    partial class CreateTables
+    [Migration("20250821225240_AddField")]
+    partial class AddField
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -70,6 +70,10 @@ namespace Siona.Auth.Migrations
                         .IsRequired()
                         .HasMaxLength(125)
                         .HasColumnType("nvarchar(125)");
+
+                    b.Property<string>("UserRole")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UserSurname")
                         .IsRequired()

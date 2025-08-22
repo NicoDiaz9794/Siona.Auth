@@ -11,6 +11,7 @@
 		public DateTime? LastLogin { get; set; }
         public Boolean IsActive { get; set; }
         public string Ip { get; set; } = string.Empty;
+		public string UserRole { get; set; } = string.Empty;
 		public string Device { get; set; } = string.Empty;
 	}
 }

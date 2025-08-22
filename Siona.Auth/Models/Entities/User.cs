@@ -10,7 +10,8 @@
 		public string UserJobTitle { get; set; } = string.Empty;
 		public string UserDepartment { get; set; } = string.Empty;
 		public bool UserActive { get; set; } = true;
-        public DateTime UserCreationDate { get; set; } = DateTime.Now;
+		public string UserRole { get; set; } = string.Empty;
+		public DateTime UserCreationDate { get; set; } = DateTime.Now;
         public DateTime? UserModificationDate { get; set; }
         public byte[]? UserTimestamp { get; set; }
         public ICollection<UserSession> Sessions { get; set; } = [];

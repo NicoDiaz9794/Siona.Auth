@@ -34,8 +34,10 @@ namespace Siona.Auth.Extensions
 				["UPN"] = user.FindFirst("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/upn")?.Value ?? string.Empty,
 				["UTI"] = user.FindFirst("uti")?.Value ?? string.Empty,
 				["TokenVersion"] = user.FindFirst("ver")?.Value ?? string.Empty,
-				["XmsFtd"] = user.FindFirst("xms_ftd")?.Value ?? string.Empty
+				["XmsFtd"] = user.FindFirst("xms_ftd")?.Value ?? string.Empty,
+				["Roles"] = string.Join(",", user.FindAll("http://schemas.microsoft.com/ws/2008/06/identity/claims/role").Select(r => r.Value))
 			};
+
 			return claims;
 		}
 
@@ -53,5 +55,9 @@ namespace Siona.Auth.Extensions
 
 		public static string GetFullName(this ClaimsPrincipal user) =>
 		   user.FindFirst("name")?.Value ?? string.Empty;
+
+		public static string GetFirstRole(this ClaimsPrincipal user) =>
+			user.FindAll("http://schemas.microsoft.com/ws/2008/06/identity/claims/role").Select(r => r.Value).FirstOrDefault() ?? string.Empty;
+
 	}
 }

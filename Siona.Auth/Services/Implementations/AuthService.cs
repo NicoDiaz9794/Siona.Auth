@@ -4,6 +4,7 @@ using Siona.Auth.Extensions;
 using Siona.Auth.Models.DTOs;
 using Siona.Auth.Models.Entities;
 using Siona.Auth.Services.Interfaces;
+using System.Data;
 using System.Security.Claims;
 
 namespace Siona.Auth.Services.Implementations
@@ -37,6 +38,7 @@ namespace Siona.Auth.Services.Implementations
 					existingUser.UserEmail = userDto.UserEmail;
 					existingUser.UserJobTitle = userDto.UserJobTitle;
 					existingUser.UserDepartment = userDto.UserDepartment;
+					existingUser.UserRole = userDto.UserRole;
 					existingUser.UserModificationDate = DateTime.Now;
 
 					await _userRepository.UpdateAsync(existingUser);
@@ -169,6 +171,7 @@ namespace Siona.Auth.Services.Implementations
 			var email = CurrentUser?.GetEmail();
 			var givenName = CurrentUser?.GetGivenName() ?? string.Empty;
 			var surname = CurrentUser?.GetSurname() ?? string.Empty;
+			var rol = CurrentUser?.GetFirstRole() ?? string.Empty;
 
 			if (string.IsNullOrEmpty(azureId) || string.IsNullOrEmpty(email))
 				throw new ArgumentException("Required claims are missing.");
@@ -183,6 +186,7 @@ namespace Siona.Auth.Services.Implementations
 				UserSurname = surname,
 				UserJobTitle = graphUser.JobTitle,
 				UserDepartment = graphUser.Department,
+				UserRole = rol,
 				AccessToken = accessToken
 			};
 		}
@@ -205,6 +209,7 @@ namespace Siona.Auth.Services.Implementations
 				UserDepartment = userInfo.UserDepartment,
 				LastLogin = lastLogin,
 				IsActive = userInfo.UserActive,
+				UserRole = userInfo.UserRole,
 				Ip = ip ?? "",
 				Device = deviceInfo
 			};

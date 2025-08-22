@@ -68,6 +68,10 @@ namespace Siona.Auth.Migrations
                         .HasMaxLength(125)
                         .HasColumnType("nvarchar(125)");
 
+                    b.Property<string>("UserRole")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("UserSurname")
                         .IsRequired()
                         .HasMaxLength(125)
