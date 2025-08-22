@@ -176,7 +176,7 @@ namespace Siona.Auth.Services.Implementations
 			if (string.IsNullOrEmpty(azureId) || string.IsNullOrEmpty(email))
 				throw new ArgumentException("Required claims are missing.");
 
-			var graphUser = await _graphUserService.GetAuthenticatedUserAsync(graphAccessToken);
+			var graphUser = await _graphUserService.GetUserByPrincipalNameAsync(graphAccessToken, email);
 
 			return new UserDto
 			{

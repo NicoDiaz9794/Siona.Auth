@@ -17,9 +17,10 @@ namespace Siona.Auth.Services.Implementations
 			PropertyNameCaseInsensitive = true
 		};
 
-		public async Task<GraphUserDto> GetAuthenticatedUserAsync(string accessToken)
+		public async Task<GraphUserDto> GetUserByPrincipalNameAsync(string accessToken, string userPrincipalName)
 		{
-			var request = new HttpRequestMessage(HttpMethod.Get, _options.Endpoint);
+			var requestUrl = $"{_options.Endpoint}/{userPrincipalName}";
+			var request = new HttpRequestMessage(HttpMethod.Get, requestUrl);
 			request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
 			var response = await _httpClient.SendAsync(request);

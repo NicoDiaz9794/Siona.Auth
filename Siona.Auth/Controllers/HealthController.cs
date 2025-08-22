@@ -8,5 +8,8 @@ namespace Siona.Auth.Controllers
 	{
 		[HttpGet]
 		public IActionResult Get() => Ok("Healthy");
+
+		[HttpGet("/")]
+		public IActionResult Root() => Ok("API Siona.Auth funcionando");
 	}
 }

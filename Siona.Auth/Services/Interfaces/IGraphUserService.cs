@@ -4,6 +4,6 @@ namespace Siona.Auth.Services.Interfaces
 {
 	public interface IGraphUserService
 	{
-		Task<GraphUserDto> GetAuthenticatedUserAsync(string accessToken);
+		Task<GraphUserDto> GetUserByPrincipalNameAsync(string accessToken, string email);
 	}
 }
