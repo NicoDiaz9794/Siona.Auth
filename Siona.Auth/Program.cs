@@ -28,12 +28,17 @@ builder.Host.UseSerilog();
 
 // DB Context
 builder.Services.AddDbContext<AuthDbContext>(options =>
-	options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+	options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"), sqlOptions =>
+	{
+		sqlOptions.EnableRetryOnFailure(
+			maxRetryCount: 5,
+			maxRetryDelay: TimeSpan.FromSeconds(10),
+			errorNumbersToAdd: null);
+	}));
 
 // MicrosoftGraph
 builder.Services.Configure<MicrosoftGraphOptions>(
 	builder.Configuration.GetSection("MicrosoftGraph"));
-
 
 // AutoMapper 
 builder.Services.AddAutoMapper(typeof(MappingProfile));
