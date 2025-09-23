@@ -9,6 +9,7 @@
 		public string UserJobTitle { get; set; } = string.Empty;
 		public string UserDepartment { get; set; } = string.Empty;
 		public string UserRole { get; set; } = string.Empty;
+		public bool UserTour { get; set; } = false;
 		public string AccessToken { get; set; } = string.Empty;
 
 	}

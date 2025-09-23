@@ -39,6 +39,7 @@ namespace Siona.Auth.Services.Implementations
 					existingUser.UserJobTitle = userDto.UserJobTitle;
 					existingUser.UserDepartment = userDto.UserDepartment;
 					existingUser.UserRole = userDto.UserRole;
+					existingUser.UserTour = true;
 					existingUser.UserModificationDate = DateTime.Now;
 
 					await _userRepository.UpdateAsync(existingUser);
@@ -187,6 +188,7 @@ namespace Siona.Auth.Services.Implementations
 				UserJobTitle = graphUser.JobTitle,
 				UserDepartment = graphUser.Department,
 				UserRole = rol,
+				UserTour = false,
 				AccessToken = accessToken
 			};
 		}
@@ -210,6 +212,7 @@ namespace Siona.Auth.Services.Implementations
 				LastLogin = lastLogin,
 				IsActive = userInfo.UserActive,
 				UserRole = userInfo.UserRole,
+				UserTour = userInfo.UserTour,
 				Ip = ip ?? "",
 				Device = deviceInfo
 			};

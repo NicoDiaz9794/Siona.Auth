@@ -25,7 +25,9 @@ namespace Siona.Auth.Data.Context
                 entity.Property(e => e.UserJobTitle).HasMaxLength(100);
                 entity.Property(e => e.UserDepartment).HasMaxLength(100);
                 entity.Property(e => e.UserActive).HasDefaultValue(true);
-                entity.Property(e => e.UserCreationDate).HasDefaultValueSql("GETDATE()");
+				entity.Property(e => e.UserRole).HasMaxLength(200);
+				entity.Property(e => e.UserTour).HasDefaultValue(false);
+				entity.Property(e => e.UserCreationDate).HasDefaultValueSql("GETDATE()");
                 entity.Property(e => e.UserTimestamp).IsRowVersion();
             });
 
@@ -39,7 +41,6 @@ namespace Siona.Auth.Data.Context
                 entity.Property(e => e.SessionDeviceInfo).HasMaxLength(225);
                 entity.Property(e => e.SessionCreationDate).HasDefaultValueSql("GETDATE()");
                 entity.Property(e => e.SessionTimestamp).IsRowVersion();
-
                 entity.HasOne(e => e.User)
                       .WithMany(u => u.Sessions)
                       .HasForeignKey(e => e.UserId)

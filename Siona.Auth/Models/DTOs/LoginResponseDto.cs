@@ -9,9 +9,10 @@
 		public string UserJobTitle { get; set; } = string.Empty;
 		public string UserDepartment { get; set; } = string.Empty;
 		public DateTime? LastLogin { get; set; }
-        public Boolean IsActive { get; set; }
+        public bool IsActive { get; set; }
         public string Ip { get; set; } = string.Empty;
 		public string UserRole { get; set; } = string.Empty;
+		public bool UserTour { get; set; }
 		public string Device { get; set; } = string.Empty;
 	}
 }

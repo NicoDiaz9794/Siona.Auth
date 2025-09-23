@@ -11,6 +11,7 @@
 		public string UserDepartment { get; set; } = string.Empty;
 		public bool UserActive { get; set; } = true;
 		public string UserRole { get; set; } = string.Empty;
+		public bool UserTour { get; set; } = false;
 		public DateTime UserCreationDate { get; set; } = DateTime.Now;
         public DateTime? UserModificationDate { get; set; }
         public byte[]? UserTimestamp { get; set; }
