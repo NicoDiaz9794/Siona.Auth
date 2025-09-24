@@ -2,6 +2,7 @@
 using Siona.Auth.Data.Context;
 using Siona.Auth.Data.Repositories.Interfaces;
 using Siona.Auth.Models.Entities;
+using Siona.Auth.Utils;
 
 namespace Siona.Auth.Data.Repositories.Implementations
 {
@@ -30,8 +31,8 @@ namespace Siona.Auth.Data.Repositories.Implementations
 
         public async Task EndSessionAsync(UserSession session)
         {
-            session.SessionEnd = DateTime.Now;
-            _context.UserSessions.Update(session);
+            session.SessionEnd = DateTimeHelper.GetColombiaTime();
+			_context.UserSessions.Update(session);
             await SaveChangesAsync();
         }
 

@@ -1,4 +1,6 @@
-﻿namespace Siona.Auth.Models.Entities
+﻿using Siona.Auth.Utils;
+
+namespace Siona.Auth.Models.Entities
 {
     public class UserSession
     {
@@ -9,8 +11,8 @@
         public DateTime? SessionEnd { get; set; }
         public string SessionIp { get; set; } = string.Empty;
         public string SessionDeviceInfo { get; set; } = string.Empty;
-        public DateTime SessionCreationDate { get; set; } = DateTime.Now;
-        public byte[]? SessionTimestamp { get; set; }
+        public DateTime SessionCreationDate { get; set; } = DateTimeHelper.GetColombiaTime();
+		public byte[]? SessionTimestamp { get; set; }
         public User User { get; set; } = null!;
     }
 }

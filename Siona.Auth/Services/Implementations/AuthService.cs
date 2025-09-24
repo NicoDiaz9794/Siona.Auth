@@ -4,6 +4,7 @@ using Siona.Auth.Extensions;
 using Siona.Auth.Models.DTOs;
 using Siona.Auth.Models.Entities;
 using Siona.Auth.Services.Interfaces;
+using Siona.Auth.Utils;
 using System.Data;
 using System.Security.Claims;
 
@@ -40,7 +41,7 @@ namespace Siona.Auth.Services.Implementations
 					existingUser.UserDepartment = userDto.UserDepartment;
 					existingUser.UserRole = userDto.UserRole;
 					existingUser.UserTour = true;
-					existingUser.UserModificationDate = DateTime.Now;
+					existingUser.UserModificationDate = DateTimeHelper.GetColombiaTime();
 
 					await _userRepository.UpdateAsync(existingUser);
 					return existingUser;
@@ -62,7 +63,7 @@ namespace Siona.Auth.Services.Implementations
 			try
 			{
 				var session = _mapper.Map<UserSession>(sessionDto);
-				session.SessionStart = DateTime.Now;
+				session.SessionStart = DateTimeHelper.GetColombiaTime();
 
 				var createdSession = await _sessionRepository.CreateSessionAsync(session);
 				await _auditService.LogUserActionAsync(sessionDto.UserId, createdSession.SessionId, "Login", "User accepted the terms and conditions and logged in", sessionDto.SessionToken);

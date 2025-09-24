@@ -1,5 +1,6 @@
 ﻿using Siona.Auth.Data.Repositories.Interfaces;
 using Siona.Auth.Services.Interfaces;
+using Siona.Auth.Utils;
 
 namespace Siona.Auth.Middleware
 {
@@ -22,7 +23,7 @@ namespace Siona.Auth.Middleware
 					if (session != null && session.SessionEnd == null)
 					{
 						var lastActivity = session.SessionStart;
-						var now = DateTime.Now;
+						var now = DateTimeHelper.GetColombiaTime();
 
 						if (now - lastActivity > _timeout)
 						{

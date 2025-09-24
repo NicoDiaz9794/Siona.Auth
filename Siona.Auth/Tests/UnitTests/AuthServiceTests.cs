@@ -127,15 +127,14 @@ namespace Siona.Auth.Tests.UnitTests
 			{
 				User = principal
 			};
-			httpContext.Request.Headers["Authorization"] = "Bearer fake-token";
+			httpContext.Request.Headers.Authorization = "Bearer fake-token";
 			_httpContextAccessorMock.Setup(x => x.HttpContext).Returns(httpContext);
 
 			var userEntity = new User { UserId = 1, AzureId = "azure-123" };
 			var sessionEntity = new UserSession { SessionId = 10, UserId = 1 };
 			var previousSessions = new List<UserSession>
 			{
-				new UserSession
-				{
+				new() {
 					SessionStart = DateTime.Now.AddDays(-1),
 					SessionEnd = DateTime.Now.AddHours(-12)
 				}
