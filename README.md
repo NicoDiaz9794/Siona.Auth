@@ -23,22 +23,27 @@ Microservicio de autenticación para la plataforma Siona, desarrollado en .NET 8
 ```
 /Siona.Auth
 ├── Controllers/
-├── Models/
-│   ├── Entities/
-│   └── DTOs/
 ├── Data/
 │   ├── Context/
 │   └── Repositories/
 │       ├── Interfaces/
 │       └── Implementations/
-├── Services/
-│   ├── Interfaces/
-│   └── Implementations/
+├── Extensions/
+├── Logs/
 ├── Mappings/
 ├── Middleware/
-├── Utils/
+├── Migrations/
+├── Models/
+│   ├── Configurations/
+│   └── DTOs/
+│   └── Enitities/
+│   └── Request/
+├── Services/
+│   ├── Implementations/
+│   └── Interfaces/
 ├── Tests/
 │   └── UnitTests/
+├── Utils/
 ├── Validations/
 ├── Program.cs
 ├── appsettings.json
@@ -50,7 +55,7 @@ Microservicio de autenticación para la plataforma Siona, desarrollado en .NET 8
 
 1. **Clonar el repositorio**
    ```bash
-   git clone https://github.com/tu-org/siona.auth.git
+   git clone https://KPMGAplicacionesColombia@dev.azure.com/KPMGAplicacionesColombia/SIONA/_git/Siona.Auth
    cd siona.auth
    ```
 
@@ -69,7 +74,7 @@ Microservicio de autenticación para la plataforma Siona, desarrollado en .NET 8
    ```
 
 5. **Acceder a Swagger**
-   - https://localhost:5001/swagger
+   - https://localhost:7260/swagger/index.html
 
 ---
 
