@@ -1,6 +1,6 @@
 # Siona.Auth
 
-Microservicio de autenticación para la plataforma Siona, desarrollado en .NET 8, con integración a Azure Active Directory (Azure AD) y OAuth 2.0. Este servicio gestiona el registro de usuarios, sesiones activas, cierre de sesión por inactividad y auditoría de acciones y errores.
+Microservicio de autenticación para la plataforma Siona, desarrollado en .NET 8, con integración a Azure Active Directory (Azure AD) y OAuth 2.0. Este servicio gestiona el registro de usuarios, sesiones activas, cierre de sesión por inactividad y se conecta con auditoría para el registro de acciones y errores.
 
 ---
 
@@ -90,6 +90,17 @@ Las pruebas unitarias están implementadas con `xUnit` y `Moq`. Puedes ejecutarl
 
 ```bash
 dotnet test
+```
+
+---
+## 🧱 Migraciones con EF Core
+1. Agregar una migración
+```bash
+dotnet ef migrations add InitialCreate 
+```
+2. Aplicar migración
+```bash
+dotnet ef database update
 ```
 
 ---
