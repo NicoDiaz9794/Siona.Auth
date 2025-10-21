@@ -19,7 +19,14 @@ namespace Siona.Auth.Controllers
 			if (!ModelState.IsValid)
 				return BadRequest(ModelState);
 
-			var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+            var ip = HttpContext.Request.Headers["X-Forwarded-For"].FirstOrDefault();
+
+            if (string.IsNullOrEmpty(ip))
+            {
+                ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+            }
+
+            //var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
 			var device = Request.Headers.UserAgent.ToString();
 
 			var response = await _authService.LoginAsync(User, ip, device, request.GraphAccessToken);
