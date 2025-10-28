@@ -88,7 +88,7 @@ builder.Services.AddHttpContextAccessor();
 // Swagger + JWT Auth
 builder.Services.AddSwaggerGen(c =>
 {
-	c.SwaggerDoc("v1", new() { Title = "Siona.Auth API", Version = "v1" });
+	c.SwaggerDoc("v1", new() { Title = "Siona.Auth API", Version = "v1"});
 	c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
 	{
 		Name = "Authorization",

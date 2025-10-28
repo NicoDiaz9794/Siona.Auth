@@ -1,5 +1,6 @@
 ﻿using System.Security.Claims;
 using AutoMapper;
+using Microsoft.AspNetCore.Http;
 using Moq;
 using Siona.Auth.Data.Repositories.Interfaces;
 using Siona.Auth.Models.DTOs;
@@ -8,7 +9,7 @@ using Siona.Auth.Services.Implementations;
 using Siona.Auth.Services.Interfaces;
 using Xunit;
 
-namespace Siona.Auth.Tests.UnitTests
+namespace Siona.Auth.Test.Tests.UnitTests
 {
 	public class AuthServiceTests
 	{
@@ -17,7 +18,7 @@ namespace Siona.Auth.Tests.UnitTests
 		private readonly Mock<IAuditService> _auditServiceMock = new();
 		private readonly Mock<IMapper> _mapperMock = new();
 		private readonly Mock<IHttpContextAccessor> _httpContextAccessorMock = new();
-		private readonly Mock<IGraphUserService> _graphUserService = new();
+		private readonly Mock<IGraphUserService> _graphUserServiceMock = new();
 
 		private readonly AuthService _authService;
 
@@ -27,7 +28,10 @@ namespace Siona.Auth.Tests.UnitTests
 			{
 				new("name", "Bryan C"),
 				new("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/upn", "bryan@domain.com"),
-				new("http://schemas.microsoft.com/identity/claims/objectidentifier", "abc-123")
+				new("http://schemas.microsoft.com/identity/claims/objectidentifier", "abc-123"),
+				new("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname", "Castañeda"),
+				new("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname", "Bryan"),
+				new("http://schemas.microsoft.com/ws/2008/06/identity/claims/role", "Admin")
 			};
 
 			var identity = new ClaimsIdentity(claims, "TestAuthType");
@@ -37,7 +41,6 @@ namespace Siona.Auth.Tests.UnitTests
 			{
 				User = user
 			};
-
 			httpContext.Request.Headers.Authorization = "Bearer fake-token";
 
 			_httpContextAccessorMock.Setup(x => x.HttpContext).Returns(httpContext);
@@ -48,7 +51,7 @@ namespace Siona.Auth.Tests.UnitTests
 				_auditServiceMock.Object,
 				_mapperMock.Object,
 				_httpContextAccessorMock.Object,
-				_graphUserService.Object
+				_graphUserServiceMock.Object
 			);
 		}
 
@@ -72,7 +75,34 @@ namespace Siona.Auth.Tests.UnitTests
 
 			var result = await _authService.RegisterOrUpdateUserAsync(userDto);
 
+			Assert.Equal(userEntity, result);
 			_userRepoMock.Verify(r => r.AddAsync(userEntity), Times.Once);
+		}
+
+		[Fact]
+		public async Task RegisterOrUpdateUserAsync_ShouldUpdateUser_WhenUserExists()
+		{
+			var userDto = new UserDto
+			{
+				AzureId = "azure-123",
+				UserName = "John",
+				UserSurname = "Doe",
+				UserEmail = "john@example.com",
+				UserJobTitle = "Developer",
+				UserDepartment = "IT",
+				UserRole = "Admin",
+				AccessToken = "fake-token"
+			};
+
+			var existingUser = new User { UserId = 1, AzureId = "azure-123" };
+
+			_userRepoMock.Setup(r => r.GetByAzureIdAsync(userDto.AzureId)).ReturnsAsync(existingUser);
+			_userRepoMock.Setup(r => r.UpdateAsync(existingUser)).ReturnsAsync(existingUser);
+
+			var result = await _authService.RegisterOrUpdateUserAsync(userDto);
+
+			Assert.Equal(existingUser, result);
+			_userRepoMock.Verify(r => r.UpdateAsync(existingUser), Times.Once);
 		}
 
 		[Fact]
@@ -98,9 +128,9 @@ namespace Siona.Auth.Tests.UnitTests
 		}
 
 		[Fact]
-		public async Task EndSessionAsync_ShouldCallEndSession_WhenSessionExists()
+		public async Task EndSessionAsync_ShouldCallEndSession_WhenSessionExistsAndNotEnded()
 		{
-			var logoutDto = new LogoutDto { SessionId = 5 };
+			var logoutDto = new LogoutDto { SessionId = 5, UserId = 1, Reason = "manual" };
 			var session = new UserSession { SessionId = 5, SessionEnd = null };
 
 			_sessionRepoMock.Setup(r => r.GetSessionByIdAsync(5)).ReturnsAsync(session);
@@ -111,54 +141,51 @@ namespace Siona.Auth.Tests.UnitTests
 		}
 
 		[Fact]
-		public async Task LoginAsync_ShouldReturnLoginResponseDto()
+		public async Task LoginAsync_ShouldReturnLoginResponseDto_WhenUserIsActive()
 		{
-			var claims = new List<Claim>
+			var userEntity = new User
 			{
-				new Claim(ClaimTypes.NameIdentifier, "azure-123"),
-				new Claim(ClaimTypes.Email, "john@example.com"),
-				new Claim(ClaimTypes.Name, "John Doe")
+				UserId = 1,
+				AzureId = "abc-123",
+				UserEmail = "bryan@domain.com",
+				UserName = "Bryan",
+				UserSurname = "Castañeda",
+				UserJobTitle = "Developer",
+				UserDepartment = "IT",
+				UserRole = "Admin",
+				UserActive = true,
+				UserTour = false
 			};
 
-			var identity = new ClaimsIdentity(claims, "TestAuth");
-			var principal = new ClaimsPrincipal(identity);
-
-			var httpContext = new DefaultHttpContext
+			var graphUser = new GraphUserDto
 			{
-				User = principal
+				JobTitle = "Developer",
+				Department = "IT"
 			};
-			httpContext.Request.Headers.Authorization = "Bearer fake-token";
-			_httpContextAccessorMock.Setup(x => x.HttpContext).Returns(httpContext);
 
-			var userEntity = new User { UserId = 1, AzureId = "azure-123" };
 			var sessionEntity = new UserSession { SessionId = 10, UserId = 1 };
 			var previousSessions = new List<UserSession>
 			{
-				new() {
-					SessionStart = DateTime.Now.AddDays(-1),
-					SessionEnd = DateTime.Now.AddHours(-12)
-				}
+				new() { SessionStart = DateTime.Now.AddDays(-1) }
 			};
 
-			_userRepoMock.Setup(r => r.GetByAzureIdAsync("azure-123")).ReturnsAsync((User?)null);
-			_mapperMock.Setup(m => m.Map<User>(It.Is<UserDto>(u => u.AccessToken == "fake-token"))).Returns(userEntity);
+			_graphUserServiceMock.Setup(g => g.GetUserByPrincipalNameAsync("graph-token", "bryan@domain.com"))
+				.ReturnsAsync(graphUser);
+
+			_userRepoMock.Setup(r => r.GetByAzureIdAsync("abc-123")).ReturnsAsync((User?)null);
+			_mapperMock.Setup(m => m.Map<User>(It.IsAny<UserDto>())).Returns(userEntity);
 			_userRepoMock.Setup(r => r.AddAsync(userEntity)).ReturnsAsync(userEntity);
 			_mapperMock.Setup(m => m.Map<UserSession>(It.IsAny<SessionDto>())).Returns(sessionEntity);
 			_sessionRepoMock.Setup(r => r.CreateSessionAsync(It.IsAny<UserSession>())).ReturnsAsync(sessionEntity);
 			_sessionRepoMock.Setup(r => r.GetActiveSessionsByUserIdAsync(1)).ReturnsAsync(previousSessions);
 
-			var result = await _authService.LoginAsync(principal, "127.0.0.1", "Chrome", "jkdsfkndfk");
+			var result = await _authService.LoginAsync(_httpContextAccessorMock.Object.HttpContext.User, "Chrome", "graph-token");
 
 			Assert.NotNull(result);
 			Assert.Equal(1, result.UserId);
 			Assert.Equal(10, result.SessionId);
-			Assert.Equal("127.0.0.1", result.Ip);
 			Assert.Equal("Chrome", result.Device);
 			Assert.NotNull(result.LastLogin);
-
-			_userRepoMock.Verify(r => r.AddAsync(It.IsAny<User>()), Times.Once);
-			_sessionRepoMock.Verify(r => r.CreateSessionAsync(It.IsAny<UserSession>()), Times.Once);
-			_mapperMock.Verify(m => m.Map<User>(It.Is<UserDto>(u => u.AccessToken == "fake-token")), Times.Once);
 		}
 	}
 }

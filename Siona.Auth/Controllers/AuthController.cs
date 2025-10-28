@@ -14,36 +14,33 @@ namespace Siona.Auth.Controllers
 		private readonly IAuthService _authService = authService;
 
 		[HttpPost("login")]
+		[ProducesResponseType(typeof(LoginResponseDto), StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
 		public async Task<IActionResult> Login([FromBody] LoginRequest request)
 		{
 			if (!ModelState.IsValid)
 				return BadRequest(ModelState);
 
-            var ip = HttpContext.Request.Headers["X-Forwarded-For"].FirstOrDefault();
-
-            if (string.IsNullOrEmpty(ip))
-            {
-                ip = HttpContext.Connection.RemoteIpAddress?.ToString();
-            }
-
-            //var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
 			var device = Request.Headers.UserAgent.ToString();
-
-			var response = await _authService.LoginAsync(User, ip, device, request.GraphAccessToken);
+			var response = await _authService.LoginAsync(User, device, request.GraphAccessToken);
 			return Ok(response);
 		}
 
 		[HttpPut("user")]
+		[ProducesResponseType(typeof(object), StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
 		public async Task<IActionResult> RegisterOrUpdateUser([FromBody] UserDto userDto)
 		{
 			if (!ModelState.IsValid)
 				return BadRequest(ModelState);
 
-			var userId = await _authService.RegisterOrUpdateUserAsync(userDto);
-			return Ok(new { userId });
+			var user = await _authService.RegisterOrUpdateUserAsync(userDto);
+			return Ok(new { userId = user.UserId });
 		}
 
 		[HttpPost("session")]
+		[ProducesResponseType(typeof(object), StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
 		public async Task<IActionResult> StartSession([FromBody] SessionDto sessionDto)
 		{
 			if (!ModelState.IsValid)
@@ -54,10 +51,12 @@ namespace Siona.Auth.Controllers
 		}
 
 		[HttpDelete("session")]
+		[ProducesResponseType(StatusCodes.Status204NoContent)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
 		public async Task<IActionResult> EndSession([FromQuery] int userId, [FromQuery] int sessionId, [FromQuery] string reason)
 		{
-			if (!ModelState.IsValid)
-				return BadRequest(ModelState);
+			if (userId <= 0 || sessionId <= 0 || string.IsNullOrWhiteSpace(reason))
+				return BadRequest("Invalid logout parameters.");
 
 			var logoutDto = new LogoutDto { UserId = userId, SessionId = sessionId, Reason = reason };
 			await _authService.EndSessionAsync(logoutDto);
