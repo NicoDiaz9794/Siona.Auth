@@ -1,5 +1,4 @@
 ﻿using AutoMapper;
-using Microsoft.AspNetCore.Http;
 using Siona.Auth.Data.Repositories.Interfaces;
 using Siona.Auth.Extensions;
 using Siona.Auth.Models.DTOs;

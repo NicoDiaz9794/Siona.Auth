@@ -1,5 +1,4 @@
-﻿using System.Security.Claims;
-using AutoMapper;
+﻿using AutoMapper;
 using Microsoft.AspNetCore.Http;
 using Moq;
 using Siona.Auth.Data.Repositories.Interfaces;
@@ -7,7 +6,7 @@ using Siona.Auth.Models.DTOs;
 using Siona.Auth.Models.Entities;
 using Siona.Auth.Services.Implementations;
 using Siona.Auth.Services.Interfaces;
-using Xunit;
+using System.Security.Claims;
 
 namespace Siona.Auth.Test.Tests.UnitTests
 {

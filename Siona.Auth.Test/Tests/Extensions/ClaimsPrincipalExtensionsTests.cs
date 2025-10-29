@@ -1,6 +1,5 @@
 ﻿using System.Security.Claims;
 using Siona.Auth.Extensions;
-using Xunit;
 
 namespace Siona.Auth.Test.Tests.Extensions
 {
