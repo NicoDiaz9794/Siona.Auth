@@ -8,12 +8,14 @@ namespace Siona.Auth.Services.Implementations
 		private readonly HttpClient _httpClient = httpClient;
 		private readonly string _baseUrl = configuration["AuditService:BaseUrl"]!;
 
-		public async Task LogUserActionAsync(int userId, int sessionId, string action, string details, string accessToken)
+		public async Task LogUserActionAsync(int userId, int sessionId, string ip, string module, string action, string details, string accessToken)
 		{
 			var payload = new
 			{
 				userId,
 				sessionId,
+				logIp = ip,
+				logModule = module,
 				logAction = action,
 				logDetails = details
 			};
@@ -29,12 +31,14 @@ namespace Siona.Auth.Services.Implementations
 			response.EnsureSuccessStatusCode();
 		}
 
-		public async Task LogErrorAsync(int userId, int sessionId, string type, string action, string message, string stackTrace, string accessToken)
+		public async Task LogErrorAsync(int userId, int sessionId, string ip, string module, string type, string action, string message, string stackTrace, string accessToken)
 		{
 			var payload = new
 			{
 				userId,
 				sessionId,
+				errorIp= ip,
+				errorModule= module,
 				errorType = type,
 				errorAction = action,
 				errorMessage = message,

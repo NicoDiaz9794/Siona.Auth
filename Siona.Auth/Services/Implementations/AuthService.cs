@@ -5,18 +5,17 @@ using Siona.Auth.Models.DTOs;
 using Siona.Auth.Models.Entities;
 using Siona.Auth.Services.Interfaces;
 using Siona.Auth.Utils;
-using System.Data;
 using System.Security.Claims;
 
 namespace Siona.Auth.Services.Implementations
 {
 	public class AuthService(
-		IUserRepository userRepository,
-		ISessionRepository sessionRepository,
-		IAuditService auditService,
-		IMapper mapper,
-		IHttpContextAccessor httpContextAccessor,
-		IGraphUserService graphUserService) : IAuthService
+	IUserRepository userRepository,
+	ISessionRepository sessionRepository,
+	IAuditService auditService,
+	IMapper mapper,
+	IHttpContextAccessor httpContextAccessor,
+	IGraphUserService graphUserService) : IAuthService
 	{
 		private readonly IUserRepository _userRepository = userRepository;
 		private readonly ISessionRepository _sessionRepository = sessionRepository;
@@ -27,6 +26,10 @@ namespace Siona.Auth.Services.Implementations
 
 		private ClaimsPrincipal? CurrentUser => _httpContextAccessor.HttpContext?.User;
 
+		private readonly string _ipAddress = httpContextAccessor.HttpContext?.Request.Headers["X-Forwarded-For"].FirstOrDefault()
+			?? httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString()
+			?? string.Empty;
+
 		public async Task<User> RegisterOrUpdateUserAsync(UserDto userDto)
 		{
 			try
@@ -34,26 +37,17 @@ namespace Siona.Auth.Services.Implementations
 				var existingUser = await _userRepository.GetByAzureIdAsync(userDto.AzureId);
 				if (existingUser != null)
 				{
-					existingUser.UserName = userDto.UserName;
-					existingUser.UserSurname = userDto.UserSurname;
-					existingUser.UserEmail = userDto.UserEmail;
-					existingUser.UserJobTitle = userDto.UserJobTitle;
-					existingUser.UserDepartment = userDto.UserDepartment;
-					existingUser.UserRole = userDto.UserRole;
-					existingUser.UserTour = true;
-					existingUser.UserModificationDate = DateTimeHelper.GetColombiaTime();
-
+					UpdateUserFields(existingUser, userDto);
 					await _userRepository.UpdateAsync(existingUser);
 					return existingUser;
 				}
 
 				var newUser = _mapper.Map<User>(userDto);
-				var createdUser = await _userRepository.AddAsync(newUser);
-				return createdUser;
+				return await _userRepository.AddAsync(newUser);
 			}
 			catch (Exception ex)
 			{
-				await _auditService.LogErrorAsync(0, 0, "Exception", "RegisterOrUpdateUser", ex.Message, ex.StackTrace ?? "", userDto.AccessToken);
+				await LogError("Auth", nameof(RegisterOrUpdateUserAsync), ex, userDto.AccessToken);
 				throw;
 			}
 		}
@@ -66,31 +60,28 @@ namespace Siona.Auth.Services.Implementations
 				session.SessionStart = DateTimeHelper.GetColombiaTime();
 
 				var createdSession = await _sessionRepository.CreateSessionAsync(session);
-				await _auditService.LogUserActionAsync(sessionDto.UserId, createdSession.SessionId, "Login", "User accepted the terms and conditions and logged in", sessionDto.SessionToken);
+				await _auditService.LogUserActionAsync(sessionDto.UserId, createdSession.SessionId, _ipAddress, "Auth", "Login", "User accepted the terms and conditions and logged in", sessionDto.SessionToken);
 				return createdSession.SessionId;
 			}
 			catch (Exception ex)
 			{
-				await _auditService.LogErrorAsync(sessionDto.UserId, 0, "Exception", "CreateSession", ex.Message, ex.StackTrace ?? "", sessionDto.SessionToken);
+				await LogError("Auth", nameof(CreateSessionAsync), ex, sessionDto.SessionToken, sessionDto.UserId);
 				throw;
 			}
 		}
 
 		public async Task EndSessionAsync(LogoutDto logoutDto)
 		{
-			string accessToken = _httpContextAccessor.HttpContext?.GetAccessToken() ?? string.Empty;
+			var accessToken = _httpContextAccessor.HttpContext?.GetAccessToken() ?? string.Empty;
 			try
 			{
 				var session = await _sessionRepository.GetSessionByIdAsync(logoutDto.SessionId);
-
 				if (session == null || session.SessionEnd != null)
-				{
 					return;
-				}
 
 				await _sessionRepository.EndSessionAsync(session);
 
-				var reasonMessage = logoutDto.Reason switch
+				var reasonMessage = logoutDto.Reason.ToLower() switch
 				{
 					"manual" => "User logged out",
 					"inactivity" => "User logged out by inactivity",
@@ -98,31 +89,16 @@ namespace Siona.Auth.Services.Implementations
 					_ => "Unknown logout reason"
 				};
 
-				await _auditService.LogUserActionAsync(
-					logoutDto.UserId,
-					session.SessionId,
-					"Logout",
-					reasonMessage,
-					accessToken
-				);
+				await _auditService.LogUserActionAsync(logoutDto.UserId, session.SessionId, _ipAddress, "Auth", nameof(EndSessionAsync), reasonMessage, accessToken);
 			}
 			catch (Exception ex)
 			{
-				await _auditService.LogErrorAsync(
-					logoutDto.UserId,
-					logoutDto.SessionId,
-					"Exception",
-					"EndSession",
-					ex.Message,
-					ex.StackTrace ?? string.Empty,
-					accessToken
-				);
-
+				await LogError("Auth", nameof(EndSessionAsync), ex, accessToken, logoutDto.UserId, logoutDto.SessionId);
 				throw;
 			}
 		}
 
-		public async Task<LoginResponseDto> LoginAsync(ClaimsPrincipal user, string? ip, string deviceInfo, string graphAccessToken)
+		public async Task<LoginResponseDto> LoginAsync(ClaimsPrincipal user, string deviceInfo, string graphAccessToken)
 		{
 			if (user.Identity is not ClaimsIdentity claims || !claims.IsAuthenticated)
 				throw new UnauthorizedAccessException("User is not authenticated.");
@@ -130,9 +106,8 @@ namespace Siona.Auth.Services.Implementations
 			if (CurrentUser == null)
 				throw new UnauthorizedAccessException("Could not retrieve user from context.");
 
-			var accessToken = GetAccessTokenFromHeader();
+			var accessToken = _httpContextAccessor.HttpContext?.GetAccessToken() ?? string.Empty;
 			var userDto = await BuildUserDtoAsync(graphAccessToken, accessToken);
-
 			var userInfo = await RegisterOrUpdateUserAsync(userDto);
 
 			if (userInfo.UserActive == true)
@@ -142,38 +117,27 @@ namespace Siona.Auth.Services.Implementations
 				{
 					UserId = userInfo.UserId,
 					SessionToken = accessToken,
-					SessionIp = ip ?? "",
+					SessionIp = _ipAddress,
 					SessionDeviceInfo = deviceInfo
 				});
 
-				return BuildLoginResponse(userInfo, sessionId, lastLogin, ip, deviceInfo);
+				return BuildLoginResponse(userInfo, sessionId, lastLogin, _ipAddress, deviceInfo);
 			}
-			else
+
+			await EndSessionAsync(new LogoutDto
 			{
-				await EndSessionAsync(new LogoutDto
-				{
-					UserId = userInfo.UserId,
-					SessionId = 0,
-					Reason = "inactive"
-				});
+				UserId = userInfo.UserId,
+				SessionId = 0,
+				Reason = "inactive"
+			});
 
-				return BuildLoginResponse(userInfo, 0, null, ip, deviceInfo);
-			}
-		}
-
-		private string GetAccessTokenFromHeader()
-		{
-			var authorizationHeader = _httpContextAccessor.HttpContext?.Request.Headers.Authorization.ToString();
-			return authorizationHeader?.Replace("Bearer ", "", StringComparison.OrdinalIgnoreCase) ?? string.Empty;
+			return BuildLoginResponse(userInfo, 0, null, _ipAddress, deviceInfo);
 		}
 
 		private async Task<UserDto> BuildUserDtoAsync(string graphAccessToken, string accessToken)
 		{
 			var azureId = CurrentUser?.GetAzureId();
 			var email = CurrentUser?.GetEmail();
-			var givenName = CurrentUser?.GetGivenName() ?? string.Empty;
-			var surname = CurrentUser?.GetSurname() ?? string.Empty;
-			var rol = CurrentUser?.GetFirstRole() ?? string.Empty;
 
 			if (string.IsNullOrEmpty(azureId) || string.IsNullOrEmpty(email))
 				throw new ArgumentException("Required claims are missing.");
@@ -184,11 +148,11 @@ namespace Siona.Auth.Services.Implementations
 			{
 				AzureId = azureId,
 				UserEmail = email,
-				UserName = givenName,
-				UserSurname = surname,
+				UserName = CurrentUser?.GetGivenName() ?? string.Empty,
+				UserSurname = CurrentUser?.GetSurname() ?? string.Empty,
 				UserJobTitle = graphUser.JobTitle,
 				UserDepartment = graphUser.Department,
-				UserRole = rol,
+				UserRole = CurrentUser?.GetFirstRole() ?? string.Empty,
 				UserTour = false,
 				AccessToken = accessToken
 			};
@@ -200,13 +164,13 @@ namespace Siona.Auth.Services.Implementations
 			return previousSessions.OrderByDescending(s => s.SessionStart).FirstOrDefault()?.SessionStart;
 		}
 
-		private LoginResponseDto BuildLoginResponse(User userInfo, int sessionId, DateTime? lastLogin, string? ip, string deviceInfo)
+		private LoginResponseDto BuildLoginResponse(User userInfo, int sessionId, DateTime? lastLogin, string ip, string deviceInfo)
 		{
 			return new LoginResponseDto
 			{
 				UserId = userInfo.UserId,
 				SessionId = sessionId,
-				UserName = CurrentUser.GetFullName(),
+				UserName = CurrentUser?.GetFullName() ?? string.Empty,
 				UserMail = userInfo.UserEmail,
 				UserJobTitle = userInfo.UserJobTitle,
 				UserDepartment = userInfo.UserDepartment,
@@ -214,9 +178,26 @@ namespace Siona.Auth.Services.Implementations
 				IsActive = userInfo.UserActive,
 				UserRole = userInfo.UserRole,
 				UserTour = userInfo.UserTour,
-				Ip = ip ?? "",
+				Ip = ip,
 				Device = deviceInfo
 			};
+		}
+
+		private static void UpdateUserFields(User user, UserDto dto)
+		{
+			user.UserName = dto.UserName;
+			user.UserSurname = dto.UserSurname;
+			user.UserEmail = dto.UserEmail;
+			user.UserJobTitle = dto.UserJobTitle;
+			user.UserDepartment = dto.UserDepartment;
+			user.UserRole = dto.UserRole;
+			user.UserTour = true;
+			user.UserModificationDate = DateTimeHelper.GetColombiaTime();
+		}
+
+		private async Task LogError(string module, string method, Exception ex, string accessToken, int userId = 0, int sessionId = 0)
+		{
+			await _auditService.LogErrorAsync(userId, sessionId, _ipAddress, module, "Exception", method, ex.Message, ex.StackTrace ?? "", accessToken);
 		}
 	}
 }

@@ -9,6 +9,6 @@ namespace Siona.Auth.Services.Interfaces
 		Task<User> RegisterOrUpdateUserAsync(UserDto userDto);
 		Task<int> CreateSessionAsync(SessionDto sessionDto);
 		Task EndSessionAsync(LogoutDto logoutDto);
-		Task<LoginResponseDto> LoginAsync(ClaimsPrincipal user, string? ip, string deviceInfo, string graphAccessToken);
+		Task<LoginResponseDto> LoginAsync(ClaimsPrincipal user, string deviceInfo, string graphAccessToken);
 	}
 }

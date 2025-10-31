@@ -33,7 +33,7 @@ namespace Siona.Auth.Middleware
 							var accessToken = context.Request.Headers.Authorization.ToString()
 								.Replace("Bearer ", "", StringComparison.OrdinalIgnoreCase);
 
-							await auditService.LogUserActionAsync(userId, sessionId, "AutoLogout", "Session ended due to inactivity", accessToken);
+							await auditService.LogUserActionAsync(userId, sessionId,"1:0", "Autenticacion", "AutoLogout", "Session ended due to inactivity", accessToken);
 
 							context.Response.StatusCode = StatusCodes.Status401Unauthorized;
 							await context.Response.WriteAsync("Session expired due to inactivity.");
