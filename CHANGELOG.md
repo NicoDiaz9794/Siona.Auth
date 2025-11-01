@@ -1,22 +1,53 @@
 # Changelog
 
-## v1.0.2 - 2025-09-03
-- Corrección botones feedback
-- Nueva visualización de las respuestas en el primer filtro de Q&A de hasta 3 respuestas
-- Anexo de módulo de release notes
-- Anexo de nueva base de Q&A para el agente de PPC
-- Anexo de nueva base de Q&A para el agente de Riesgos
-- Anexo de documentos para el entrenamiento Siona GPT para Riesgos
-- Anexo todos los documentos para el entrenamiento Siona GPT para Tax
-- Corrección respuestas con contexto anterior en todos los agentes
-- Corrección funcionamiento modulo auditoría
-- Corrección funcionamiento modulo cargue
-- Corrección link Seguridad y privacidad
+## Versión 1.0.4 - 2025-10-04
+### Added
+- Función de descarga de Q&A por agente.
+- Nueva visualización en Siona.
+- Nueva visualización en el módulo de Novedades.
+- Módulo de Feedback para seguimiento de comentarios positivos y negativos, y registro de seguimiento (follow-up).
+- Funcionalidad para inactivar usuarios sin actividad en Siona durante 40 días.
+- Módulo de Usuarios para seguimiento y reactivación de usuarios inactivos.
 
-## v1.0.3 - 2025-09-24
-- Corrección documento Seguridad y privacidad
-- Corrección filtros y paginación auditoría
-- Anexo de tour en los módulos del aplicativo
-- Corrección respuestas con contexto anterior en el agente de TAX
-- Corrección funcionamiento módulo auditoría
-- Anexo de nueva base de Q&A para el agente de PPC
+### Changed
+- Cambio de nombre del agente de Riesgos.
+- Ajuste en la visualización del módulo de auditoría.
+- Ajuste en la visualización del módulo de chat.
+- Cambio de formato de imágenes de Siona a uno más óptimo.
+
+### Fixed
+- Corrección en la eliminación de conversaciones (ahora borra en ambas bases de datos).
+- Corrección en la actualización del nombre de una conversación (reflejado en Cosmos DB y SQL Server).
+- Corrección en la visualización de la versión del aplicativo.
+- Corrección en la obtención de la IP del usuario.
+
+---
+
+## Versión 1.0.3 - 2025-09-24
+### Added
+- Recorrido (tour) en los módulos del aplicativo.
+- Nueva base de Q&A para el agente de PPC.
+
+### Fixed
+- Corrección del documento de Seguridad y privacidad.
+- Corrección de filtros y paginación en el módulo de auditoría.
+- Corrección de respuestas con contexto anterior en el agente de Tax.
+- Corrección del funcionamiento del módulo de auditoría.
+
+---
+
+## Versión 1.0.2 - 2025-09-03
+### Added
+- Nueva visualización de respuestas en el primer filtro de Q&A (hasta 3 respuestas).
+- Módulo de notas de versión.
+- Nueva base de Q&A para el agente de PPC.
+- Nueva base de Q&A para el agente de Riesgos.
+- Documentos para entrenamiento de Siona GPT para Riesgos.
+- Documentos para entrenamiento de Siona GPT para Tax.
+
+### Fixed
+- Corrección de botones en el módulo de Feedback.
+- Corrección de respuestas con contexto anterior en todos los agentes.
+- Corrección del funcionamiento del módulo de auditoría.
+- Corrección del funcionamiento del módulo de cargue.
+- Corrección del enlace a Seguridad y privacidad.
