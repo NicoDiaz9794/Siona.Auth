@@ -12,7 +12,7 @@ using Siona.Auth.Data.Context;
 namespace Siona.Auth.Migrations
 {
     [DbContext(typeof(AuthDbContext))]
-    [Migration("20250924063351_createTables")]
+    [Migration("20251029175207_createTables")]
     partial class createTables
     {
         /// <inheritdoc />
