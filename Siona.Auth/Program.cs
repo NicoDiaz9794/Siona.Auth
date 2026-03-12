@@ -1,6 +1,7 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Identity.Web;
 using Microsoft.OpenApi.Models;
 using Serilog;
@@ -14,6 +15,7 @@ using Siona.Auth.Models.DTOs;
 using Siona.Auth.Services.Implementations;
 using Siona.Auth.Services.Interfaces;
 using Siona.Auth.Validations;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
