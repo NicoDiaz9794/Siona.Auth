@@ -12,8 +12,8 @@ using Siona.Auth.Data.Context;
 namespace Siona.Auth.Migrations
 {
     [DbContext(typeof(AuthDbContext))]
-    [Migration("20251029175207_createTables")]
-    partial class createTables
+    [Migration("20260318152319_InitialCreate_Auth")]
+    partial class InitialCreate_Auth
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
