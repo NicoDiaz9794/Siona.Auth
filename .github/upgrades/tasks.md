@@ -2,45 +2,45 @@
 
 ## Overview
 
-Este documento registra la ejecución de la actualización de la solución Siona.Auth de .NET 8.0 a .NET 10.0. Todos los proyectos y dependencias se actualizaron de forma simultánea en una sola operación atómica, seguida de compilación y validación.
+This document tracks the execution of the upgrade of the Siona.Auth solution from .NET 8.0 to .NET 10.0. All projects and dependencies will be upgraded simultaneously in a single atomic operation, followed by compilation and comprehensive testing.
 
-**Progreso**: 3/3 tareas completas (100%) ![100%](https://progress-bar.xyz/100)
-
----
-
-## Tareas
-
-### [✓] TASK-001: Verificar prerrequisitos *(Completado: 2026-03-10 17:06)*
-**Referencias**: Plan §2 Estrategia de Migración
-
-- [✓] (1) Verificar que el SDK y herramientas de .NET 10.0 estén instaladas según Plan §2
-- [✓] (2) SDK y herramientas cumplen requisitos mínimos (**Verificado**)
+**Progress**: 3/3 tasks complete (100%) ![0%](https://progress-bar.xyz/100)
 
 ---
 
-### [✓] TASK-002: Actualización atómica de framework y dependencias con corrección de compilación *(Completado: 2026-03-10 17:24)*
-**Referencias**: Plan §2 Estrategia de Migración, Plan §5 Referencia de Actualización de Paquetes, Plan §6 Catálogo de Cambios Ruptura
+## Tasks
 
-- [✓] (1) Actualizar todos los archivos de proyecto (Siona.Auth, Siona.Auth.Test) a net10.0 según Plan §2
-- [✓] (2) Todos los archivos de proyecto actualizados a net10.0 (**Verificado**)
-- [✓] (3) Actualizar todas las referencias NuGet según Plan §5 (incluyendo Entity Framework Core, JwtBearer y eliminación de xunit obsoleto)
-- [✓] (4) Todas las referencias de paquetes actualizadas y paquetes obsoletos eliminados (**Verificado**)
-- [✓] (5) Restaurar todas las dependencias
-- [✓] (6) Todas las dependencias restauradas correctamente (**Verificado**)
-- [✓] (7) Compilar la solución y corregir todos los errores de compilación según Plan §6 Catálogo de Cambios Ruptura
-- [✓] (8) Solución compila sin errores (**Verificado**)
-- [✓] (9) Commit de cambios con mensaje: "TASK-002: Atomic framework and dependency upgrade to .NET 10.0"
+### [✓] TASK-001: Verify prerequisites *(Completed: 2026-03-10 17:06)*
+**References**: Plan §2 Migration Strategy
+
+- [✓] (1) Verify required .NET 10.0 SDK and tools are installed per Plan §2
+- [✓] (2) SDK and tools meet minimum requirements (**Verify**)
 
 ---
 
-### [✓] TASK-003: Ejecutar suite de pruebas y validar actualización *(Completado: 2026-03-10 17:26)*
-**Referencias**: Plan §7 Estrategia de Pruebas y Validación
+### [✓] TASK-002: Atomic framework and dependency upgrade with compilation fixes *(Completed: 2026-03-10 17:24)*
+**References**: Plan §2 Migration Strategy, Plan §5 Package Update Reference, Plan §6 Breaking Changes Catalog
 
-- [✓] (1) Ejecutar todas las pruebas en el proyecto Siona.Auth.Test
-- [✓] (2) Corregir cualquier fallo de pruebas (referencia Plan §6 Catálogo de Cambios Ruptura para problemas comunes)
-- [✓] (3) Re-ejecutar pruebas tras correcciones
-- [✓] (4) Todas las pruebas pasan sin fallos (**Verificado**)
-- [✓] (5) Commit de correcciones de pruebas con mensaje: "TASK-003: Complete .NET 10.0 upgrade testing and validation"
+- [✓] (1) Update all project files (Siona.Auth, Siona.Auth.Test) to target net10.0 per Plan §2
+- [✓] (2) All project files updated to net10.0 (**Verify**)
+- [✓] (3) Update all NuGet package references as specified in Plan §5 (including Entity Framework Core, JwtBearer, and removal of deprecated xunit)
+- [✓] (4) All package references updated and deprecated packages removed (**Verify**)
+- [✓] (5) Restore all dependencies
+- [✓] (6) All dependencies restored successfully (**Verify**)
+- [✓] (7) Build the solution and fix all compilation errors per Plan §6 Breaking Changes Catalog
+- [✓] (8) Solution builds with 0 errors (**Verify**)
+- [✓] (9) Commit changes with message: "TASK-002: Atomic framework and dependency upgrade to .NET 10.0"
+
+---
+
+### [✓] TASK-003: Run full test suite and validate upgrade *(Completed: 2026-03-10 17:26)*
+**References**: Plan §7 Testing & Validation Strategy
+
+- [✓] (1) Run all tests in Siona.Auth.Test project
+- [✓] (2) Fix any test failures (reference Plan §6 Breaking Changes Catalog for common issues)
+- [✓] (3) Re-run tests after fixes
+- [✓] (4) All tests pass with 0 failures (**Verify**)
+- [✓] (5) Commit test fixes with message: "TASK-003: Complete .NET 10.0 upgrade testing and validation"
 
 ---
 
