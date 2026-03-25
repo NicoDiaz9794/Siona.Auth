@@ -1,4 +1,6 @@
 using FluentValidation;
+using Mapster;
+using MapsterMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Web;
@@ -40,8 +42,13 @@ builder.Services.AddDbContext<AuthDbContext>(options =>
 builder.Services.Configure<MicrosoftGraphOptions>(
 	builder.Configuration.GetSection("MicrosoftGraph"));
 
-// AutoMapper 
-builder.Services.AddAutoMapper(typeof(MappingProfile));
+// Mapster
+
+var config = MapsterConfiguration.RegisterMappings();
+
+builder.Services.AddSingleton(config);
+builder.Services.AddScoped<IMapper, ServiceMapper>();
+;
 
 // FluentValidation 
 builder.Services.AddScoped<IValidator<LogoutDto>, LogoutDtoValidator>();
