@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using MapsterMapper;
 using Siona.Auth.Data.Repositories.Interfaces;
 using Siona.Auth.Extensions;
 using Siona.Auth.Models.DTOs;
