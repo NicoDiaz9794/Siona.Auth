@@ -12,15 +12,15 @@ using Siona.Auth.Data.Context;
 namespace Siona.Auth.Migrations
 {
     [DbContext(typeof(AuthDbContext))]
-    [Migration("20260318152319_InitialCreate_Auth")]
-    partial class InitialCreate_Auth
+    [Migration("20260410203007_Tables")]
+    partial class Tables
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.5")
+                .HasAnnotation("ProductVersion", "10.0.5")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
