@@ -141,7 +141,7 @@ namespace Siona.Auth.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("User_Sessions", (string)null);
+                    b.ToTable("UserSessions", (string)null);
                 });
 
             modelBuilder.Entity("Siona.Auth.Models.Entities.UserSession", b =>
