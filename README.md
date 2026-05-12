@@ -149,6 +149,7 @@ dotnet test
 ## Estado del Proyecto
 
 -   Estado: En desarrollo activo
+-   Última versión: 1.0.8 - 11/05/2026
 -   Compatibilidad: Development estable; Production requiere configuración de AAD y base de datos
 -   Próximos hitos: fortalecimiento de seguridad, auditoría extendida, mejoras de observabilidad y CI/CD
 
