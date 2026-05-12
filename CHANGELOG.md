@@ -1,6 +1,6 @@
 # Changelog
 
-## Versión 1.0.8 - 2026-05-11
+## Versión 1.1.0 - 2026-05-11
 ### Added
 - Se agregó el campo `LastActivity` para el manejo y seguimiento de sesiones de usuario.
 
