@@ -149,9 +149,17 @@ dotnet test
 ## Estado del Proyecto
 
 -   Estado: En desarrollo activo
--   Última versión: 1.0.8 - 11/05/2026
+-   Última versión: 2.1.0 - 11/05/2026
 -   Compatibilidad: Development estable; Production requiere configuración de AAD y base de datos
 -   Próximos hitos: fortalecimiento de seguridad, auditoría extendida, mejoras de observabilidad y CI/CD
+
+### Política de Versionado Semántico (SemVer 2.0.0)
+
+Este proyecto adopta Versionado Semántico 2.0.0 con el formato MAYOR.MENOR.PARCHE:
+
+-   MAYOR: cambios incompatibles con versiones anteriores.
+-   MENOR: nuevas funcionalidades compatibles con versiones anteriores.
+-   PARCHE: correcciones compatibles con versiones anteriores.
 
 ---
 
