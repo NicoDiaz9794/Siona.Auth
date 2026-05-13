@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using MapsterMapper;
 using Siona.Auth.Data.Repositories.Interfaces;
 using Siona.Auth.Extensions;
 using Siona.Auth.Models.DTOs;
@@ -112,7 +112,6 @@ namespace Siona.Auth.Services.Implementations
 
 			if (userInfo.UserActive == true)
 			{
-				var lastLogin = await GetLastLoginAsync(userInfo.UserId);
 				var sessionId = await CreateSessionAsync(new SessionDto
 				{
 					UserId = userInfo.UserId,
@@ -121,7 +120,7 @@ namespace Siona.Auth.Services.Implementations
 					SessionDeviceInfo = deviceInfo
 				});
 
-				return BuildLoginResponse(userInfo, sessionId, lastLogin, _ipAddress, deviceInfo);
+				return BuildLoginResponse(userInfo, sessionId, DateTimeHelper.GetColombiaTime(), _ipAddress, deviceInfo);
 			}
 
 			await EndSessionAsync(new LogoutDto
@@ -156,12 +155,6 @@ namespace Siona.Auth.Services.Implementations
 				UserTour = false,
 				AccessToken = accessToken
 			};
-		}
-
-		private async Task<DateTime?> GetLastLoginAsync(int userId)
-		{
-			var previousSessions = await _sessionRepository.GetActiveSessionsByUserIdAsync(userId);
-			return previousSessions.OrderByDescending(s => s.SessionStart).FirstOrDefault()?.SessionStart;
 		}
 
 		private LoginResponseDto BuildLoginResponse(User userInfo, int sessionId, DateTime? lastLogin, string ip, string deviceInfo)

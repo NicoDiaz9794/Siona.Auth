@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using MapsterMapper;
 using Microsoft.AspNetCore.Http;
 using Moq;
 using Siona.Auth.Data.Repositories.Interfaces;
