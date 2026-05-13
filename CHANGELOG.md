@@ -16,28 +16,13 @@
 
 ---
 
-## Versión 1.2.4 - 2026-03-18
-- Sin cambios funcionales documentados en este registro.
-
----
-
-## Versión 1.2.3 - 2026-02-13
-- Sin cambios funcionales documentados en este registro.
-
----
-
-## Versión 1.2.2 - 2025-12-09
-- Sin cambios funcionales documentados en este registro.
-
----
-
-## Versión 1.2.1 - 2025-10-04
+## Versión 2.0.1 - 2025-10-04
 ### Fixed
 - Corrección en la obtención de la IP del usuario.
 
 ---
 
-## Versión 1.2.0 - 2025-09-24
+## Versión 2.0.0 - 2025-09-24
 ### Added
 - Recorrido (tour) en los módulos del aplicativo.
 - Nueva base de Q&A para el agente de PPC.
@@ -50,7 +35,7 @@
 
 ---
 
-## Versión 1.1.0 - 2025-09-03
+## Versión 1.0.0 - 2025-09-03
 ### Added
 - Nueva visualización de respuestas en el primer filtro de Q&A (hasta 3 respuestas).
 - Módulo de notas de versión.
@@ -68,13 +53,4 @@
 
 ---
 
-## Versión 1.0.1 - 2025-08-25
-- Sin cambios funcionales documentados en este registro.
-
----
-
-## Versión 1.0.0 - 2025-07-02
-- Sin cambios funcionales documentados en este registro.
-
----
 
