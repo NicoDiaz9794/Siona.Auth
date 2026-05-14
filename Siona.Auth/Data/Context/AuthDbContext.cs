@@ -34,7 +34,7 @@ namespace Siona.Auth.Data.Context
             // UserSessions table
             modelBuilder.Entity<UserSession>(entity =>
             {
-                entity.ToTable("User_Sessions");
+                entity.ToTable("UserSessions");
                 entity.HasKey(e => e.SessionId);
 				entity.Property(e => e.SessionToken).HasColumnType("nvarchar(max)");
 				entity.Property(e => e.SessionIp).HasMaxLength(45);
