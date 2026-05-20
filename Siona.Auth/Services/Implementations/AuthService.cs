@@ -1,6 +1,7 @@
 ﻿using MapsterMapper;
 using Siona.Auth.Data.Repositories.Interfaces;
 using Siona.Auth.Extensions;
+using Siona.Auth.Models;
 using Siona.Auth.Models.DTOs;
 using Siona.Auth.Models.Entities;
 using Siona.Auth.Services.Interfaces;
@@ -26,8 +27,8 @@ namespace Siona.Auth.Services.Implementations
 
 		private ClaimsPrincipal? CurrentUser => _httpContextAccessor.HttpContext?.User;
 
-		private readonly string _ipAddress = httpContextAccessor.HttpContext?.Request.Headers["X-Forwarded-For"].FirstOrDefault()
-			?? httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString()
+		private string IpAddress => _httpContextAccessor.HttpContext?.Request.Headers["X-Forwarded-For"].FirstOrDefault()
+			?? _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString()
 			?? string.Empty;
 
 		public async Task<User> RegisterOrUpdateUserAsync(UserDto userDto)
@@ -60,7 +61,7 @@ namespace Siona.Auth.Services.Implementations
 				session.SessionStart = DateTimeHelper.GetColombiaTime();
 
 				var createdSession = await _sessionRepository.CreateSessionAsync(session);
-				await _auditService.LogUserActionAsync(sessionDto.UserId, createdSession.SessionId, _ipAddress, "Auth", "Login", "User accepted the terms and conditions and logged in", sessionDto.SessionToken);
+				await _auditService.LogUserActionAsync(sessionDto.UserId, createdSession.SessionId, IpAddress, "Auth", "Login", "User accepted the terms and conditions and logged in", sessionDto.SessionToken);
 				return createdSession.SessionId;
 			}
 			catch (Exception ex)
@@ -83,13 +84,13 @@ namespace Siona.Auth.Services.Implementations
 
 				var reasonMessage = logoutDto.Reason.ToLower() switch
 				{
-					"manual" => "User logged out",
-					"inactivity" => "User logged out by inactivity",
-					"inactive" => "User logged out because is not active",
+					LogoutReason.Manual => "User logged out",
+					LogoutReason.Inactivity => "User logged out by inactivity",
+					LogoutReason.Inactive => "User logged out because is not active",
 					_ => "Unknown logout reason"
 				};
 
-				await _auditService.LogUserActionAsync(logoutDto.UserId, session.SessionId, _ipAddress, "Auth", nameof(EndSessionAsync), reasonMessage, accessToken);
+				await _auditService.LogUserActionAsync(logoutDto.UserId, session.SessionId, IpAddress, "Auth", nameof(EndSessionAsync), reasonMessage, accessToken);
 			}
 			catch (Exception ex)
 			{
@@ -116,21 +117,21 @@ namespace Siona.Auth.Services.Implementations
 				{
 					UserId = userInfo.UserId,
 					SessionToken = accessToken,
-					SessionIp = _ipAddress,
+					SessionIp = IpAddress,
 					SessionDeviceInfo = deviceInfo
 				});
 
-				return BuildLoginResponse(userInfo, sessionId, DateTimeHelper.GetColombiaTime(), _ipAddress, deviceInfo);
+				return BuildLoginResponse(userInfo, sessionId, DateTimeHelper.GetColombiaTime(), IpAddress, deviceInfo);
 			}
 
 			await EndSessionAsync(new LogoutDto
 			{
 				UserId = userInfo.UserId,
 				SessionId = 0,
-				Reason = "inactive"
+				Reason = LogoutReason.Inactive
 			});
 
-			return BuildLoginResponse(userInfo, 0, null, _ipAddress, deviceInfo);
+			return BuildLoginResponse(userInfo, 0, null, IpAddress, deviceInfo);
 		}
 
 		private async Task<UserDto> BuildUserDtoAsync(string graphAccessToken, string accessToken)
@@ -190,7 +191,7 @@ namespace Siona.Auth.Services.Implementations
 
 		private async Task LogError(string module, string method, Exception ex, string accessToken, int userId = 0, int sessionId = 0)
 		{
-			await _auditService.LogErrorAsync(userId, sessionId, _ipAddress, module, "Exception", method, ex.Message, ex.StackTrace ?? "", accessToken);
+			await _auditService.LogErrorAsync(userId, sessionId, IpAddress, module, "Exception", method, ex.Message, ex.StackTrace ?? "", accessToken);
 		}
 	}
 }
