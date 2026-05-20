@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Siona.Auth.Models.DTOs;
 using Siona.Auth.Services.Interfaces;
@@ -9,9 +10,16 @@ namespace Siona.Auth.Controllers
 	[ApiController]
 	[Route("api/[controller]")]
 	[Authorize]
-	public class AuthController(IAuthService authService) : ControllerBase
+	public class AuthController(
+		IAuthService authService,
+		IValidator<UserDto> userValidator,
+		IValidator<SessionDto> sessionValidator,
+		IValidator<LogoutDto> logoutValidator) : ControllerBase
 	{
 		private readonly IAuthService _authService = authService;
+		private readonly IValidator<UserDto> _userValidator = userValidator;
+		private readonly IValidator<SessionDto> _sessionValidator = sessionValidator;
+		private readonly IValidator<LogoutDto> _logoutValidator = logoutValidator;
 
 		[HttpPost("login")]
 		[ProducesResponseType(typeof(LoginResponseDto), StatusCodes.Status200OK)]
@@ -31,8 +39,9 @@ namespace Siona.Auth.Controllers
 		[ProducesResponseType(StatusCodes.Status400BadRequest)]
 		public async Task<IActionResult> RegisterOrUpdateUser([FromBody] UserDto userDto)
 		{
-			if (!ModelState.IsValid)
-				return BadRequest(ModelState);
+			var validation = await _userValidator.ValidateAsync(userDto);
+			if (!validation.IsValid)
+				return BadRequest(validation.Errors.Select(e => e.ErrorMessage));
 
 			var user = await _authService.RegisterOrUpdateUserAsync(userDto);
 			return Ok(new { userId = user.UserId });
@@ -43,8 +52,9 @@ namespace Siona.Auth.Controllers
 		[ProducesResponseType(StatusCodes.Status400BadRequest)]
 		public async Task<IActionResult> StartSession([FromBody] SessionDto sessionDto)
 		{
-			if (!ModelState.IsValid)
-				return BadRequest(ModelState);
+			var validation = await _sessionValidator.ValidateAsync(sessionDto);
+			if (!validation.IsValid)
+				return BadRequest(validation.Errors.Select(e => e.ErrorMessage));
 
 			var sessionId = await _authService.CreateSessionAsync(sessionDto);
 			return Ok(new { sessionId });
@@ -53,12 +63,12 @@ namespace Siona.Auth.Controllers
 		[HttpDelete("session")]
 		[ProducesResponseType(StatusCodes.Status204NoContent)]
 		[ProducesResponseType(StatusCodes.Status400BadRequest)]
-		public async Task<IActionResult> EndSession([FromQuery] int userId, [FromQuery] int sessionId, [FromQuery] string reason)
+		public async Task<IActionResult> EndSession([FromBody] LogoutDto logoutDto)
 		{
-			if (userId <= 0 || sessionId <= 0 || string.IsNullOrWhiteSpace(reason))
-				return BadRequest("Invalid logout parameters.");
+			var validation = await _logoutValidator.ValidateAsync(logoutDto);
+			if (!validation.IsValid)
+				return BadRequest(validation.Errors.Select(e => e.ErrorMessage));
 
-			var logoutDto = new LogoutDto { UserId = userId, SessionId = sessionId, Reason = reason };
 			await _authService.EndSessionAsync(logoutDto);
 			return NoContent();
 		}

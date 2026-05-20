@@ -139,5 +139,47 @@ namespace Siona.Auth.Test.Tests.Extensions
 
 			Assert.Equal("Admin", result);
 		}
+
+		[Fact]
+		public void GetAzureId_ReturnsEmpty_WhenClaimMissing()
+		{
+			var user = new ClaimsPrincipal(new ClaimsIdentity());
+			Assert.Equal(string.Empty, user.GetAzureId());
+		}
+
+		[Fact]
+		public void GetEmail_ReturnsEmpty_WhenClaimMissing()
+		{
+			var user = new ClaimsPrincipal(new ClaimsIdentity());
+			Assert.Equal(string.Empty, user.GetEmail());
+		}
+
+		[Fact]
+		public void GetSurname_ReturnsEmpty_WhenClaimMissing()
+		{
+			var user = new ClaimsPrincipal(new ClaimsIdentity());
+			Assert.Equal(string.Empty, user.GetSurname());
+		}
+
+		[Fact]
+		public void GetGivenName_ReturnsEmpty_WhenClaimMissing()
+		{
+			var user = new ClaimsPrincipal(new ClaimsIdentity());
+			Assert.Equal(string.Empty, user.GetGivenName());
+		}
+
+		[Fact]
+		public void GetFullName_ReturnsEmpty_WhenClaimMissing()
+		{
+			var user = new ClaimsPrincipal(new ClaimsIdentity());
+			Assert.Equal(string.Empty, user.GetFullName());
+		}
+
+		[Fact]
+		public void GetFirstRole_ReturnsEmpty_WhenNoRoles()
+		{
+			var user = new ClaimsPrincipal(new ClaimsIdentity());
+			Assert.Equal(string.Empty, user.GetFirstRole());
+		}
 	}
 }
