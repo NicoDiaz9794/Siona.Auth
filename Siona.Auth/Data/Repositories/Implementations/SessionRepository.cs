@@ -25,7 +25,7 @@ namespace Siona.Auth.Data.Repositories.Implementations
         public async Task<IEnumerable<UserSession>> GetActiveSessionsByUserIdAsync(int userId)
         {
             return await _context.UserSessions
-                .Where(s => s.UserId == userId && s.SessionEnd != null)
+                .Where(s => s.UserId == userId && s.SessionEnd == null)
                 .ToListAsync();
         }
 

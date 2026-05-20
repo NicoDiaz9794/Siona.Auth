@@ -10,22 +10,24 @@ Siona.Auth es el microservicio de autenticación y autorización de la plataform
 
 ### Patrón Arquitectónico
 
--   API REST con ASP.NET Core 8
+-   API REST con ASP.NET Core 10
 -   Inversión de dependencias (DI) nativa de .NET
 -   Capas de Controladores, Servicios, Repositorios, DTOs y Validaciones
--   AutoMapper para mapeo entre entidades y DTOs
--   Middleware para manejo centralizado de errores y auditoría
+-   Mapster para mapeo entre entidades y DTOs
+-   Middleware centralizado para manejo de excepciones globales (`ProblemDetails`)
+-   Health Checks nativos de ASP.NET Core (SQL Server + servicios externos)
 
 ### Stack Tecnológico
 
--   Backend: ASP.NET Core 8 (Web API)
+-   Backend: ASP.NET Core 10 (Web API)
 -   Autenticación: Azure Active Directory (OAuth 2.0 / OIDC) con JWT Bearer
 -   Base de datos: SQL Server con Entity Framework Core
+-   Mapeo de objetos: Mapster
 -   Documentación: Swagger / OpenAPI
--   Logging: Serilog
+-   Logging: Serilog (configurable desde appsettings)
 -   Validaciones: FluentValidation
--   Pruebas: xUnit + Moq
--   CI/CD: Azure Pipelines (según configuración del repositorio)
+-   Pruebas: xUnit + Moq + WebApplicationFactory (unitarias e integración)
+-   CI/CD: Azure Pipelines
 
 ---
 
@@ -39,25 +41,30 @@ Siona.Auth/
 │   └── Repositories/
 │       ├── Interfaces/
 │       └── Implementations/     # Acceso a datos
-├── Extensions/                  # Métodos de extensión (DI, Auth, Swagger)
+├── Extensions/                  # Métodos de extensión (Claims, HttpContext)
 ├── Logs/                        # Salida de logs (Serilog)
-├── Mappings/                    # Perfiles de AutoMapper
-├── Middleware/                  # Auditoría y manejo de errores
+├── Mappings/                    # Configuración de Mapster
+├── Middleware/                  # GlobalExceptionMiddleware, SessionTimeoutMiddleware
 ├── Migrations/                  # Migraciones EF Core
 ├── Models/
-│   ├── Configurations/
+│   ├── Configurations/          # Options Pattern (MicrosoftGraphOptions)
 │   ├── DTOs/
 │   ├── Entities/
 │   └── Request/
 ├── Services/
 │   ├── Implementations/
 │   └── Interfaces/
-├── Tests/
-│   └── UnitTests/
-├── Utils/
-├── Validations/
+├── Utils/                       # DateTimeHelper
+├── Validations/                 # FluentValidation validators
 ├── Program.cs
-└── appsettings.json
+├── appsettings.json             # Plantilla base (se sube al repo)
+└── appsettings.Development.json # Valores locales (gitignored)
+
+Siona.Auth.Test/
+├── Tests/
+│   ├── Extensions/              # Tests de ClaimsPrincipalExtensions
+│   ├── UnitTests/               # Tests de AuthService
+│   └── IntegrationTests/        # Tests E2E con WebApplicationFactory
 ```
 
 ---
@@ -66,7 +73,7 @@ Siona.Auth/
 
 ### Prerrequisitos
 
--   .NET SDK 8.0 o superior
+-   .NET SDK 10.0 o superior
 -   SQL Server
 -   Aplicación registrada en Azure Active Directory (TenantId, ClientId, Audience/Scope)
 
@@ -83,15 +90,22 @@ cd Siona.Auth
 dotnet restore
 ```
 
-### 3. Configurar la aplicación (appsettings.{Environment}.json o variables de entorno)
+### 3. Configurar la aplicación
 
--   ConnectionStrings:DefaultConnection
--   AzureAd:TenantId
--   AzureAd:ClientId
--   AzureAd:Audience
--   AzureAd:Instance o Authority
--   Logging (niveles y sinks de Serilog)
--   AllowedHosts y CORS (si aplica)
+El proyecto utiliza dos archivos de configuración:
+
+| Archivo | Propósito | ¿Se sube al repo? |
+|---|---|---|
+| `appsettings.json` | Plantilla base con estructura y valores vacíos | ✅ Sí |
+| `appsettings.Development.json` | Valores reales del entorno local | 🔒 No (gitignored) |
+
+Copia `appsettings.json` como `appsettings.Development.json` y completa los valores:
+
+-   `ConnectionStrings:DefaultConnection`
+-   `AzureAd:TenantId`, `ClientId`, `Domain`, `Audience`
+-   `AuditService:BaseUrl`
+-   `Cors:AllowedOrigins`
+-   Serilog (niveles y sinks)
 
 ### 4. Migraciones y base de datos
 
@@ -135,6 +149,16 @@ Swagger: https://localhost:{puerto}/swagger/index.html
 dotnet test
 ```
 
+### Cobertura de tests (31 tests)
+
+| Suite | Tests | Tipo |
+|---|---|---|
+| `ClaimsPrincipalExtensionsTests` | 13 | Unitarios |
+| `AuthServiceTests` | 10 | Unitarios |
+| `AuthControllerIntegrationTests` | 8 | Integración |
+
+Los tests de integración utilizan `WebApplicationFactory` con base de datos InMemory y autenticación simulada, sin dependencias externas.
+
 ---
 
 ## Solución de Problemas
@@ -149,7 +173,7 @@ dotnet test
 ## Estado del Proyecto
 
 -   Estado: En desarrollo activo
--   Última versión: 2.1.0 - 11/05/2026
+-   Última versión: 2.2.0 - 19/05/2026
 -   Compatibilidad: Development estable; Production requiere configuración de AAD y base de datos
 -   Próximos hitos: fortalecimiento de seguridad, auditoría extendida, mejoras de observabilidad y CI/CD
 
@@ -168,9 +192,10 @@ Este proyecto adopta Versionado Semántico 2.0.0 con el formato MAYOR.MENOR.PARC
 ### Estándares de Código
 
 -   Convenciones de .NET y C#
--   Validaciones con FluentValidation
--   Perfiles de mapeo centralizados con AutoMapper
--   Manejo de errores y auditoría mediante middleware
+-   Validaciones con FluentValidation (inyectadas en controllers)
+-   Mapeo centralizado con Mapster
+-   Manejo de excepciones mediante `GlobalExceptionMiddleware` (ProblemDetails)
+-   Constantes en lugar de strings mágicos
 
 ### Workflow de Desarrollo
 

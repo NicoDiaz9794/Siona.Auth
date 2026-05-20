@@ -22,7 +22,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Serilog
 Log.Logger = new LoggerConfiguration()
-	.WriteTo.Console()
+	.ReadFrom.Configuration(builder.Configuration)
 	.WriteTo.File("Logs/audit-log.txt", rollingInterval: RollingInterval.Day)
 	.Enrich.FromLogContext()
 	.CreateLogger();
@@ -49,7 +49,6 @@ var config = MapsterConfiguration.RegisterMappings();
 
 builder.Services.AddSingleton(config);
 builder.Services.AddScoped<IMapper, ServiceMapper>();
-;
 
 // FluentValidation 
 builder.Services.AddScoped<IValidator<LogoutDto>, LogoutDtoValidator>();
@@ -93,6 +92,18 @@ builder.Services.AddHttpClient();
 builder.Services.AddHttpClient<IGraphUserService, GraphUserService>();
 builder.Services.AddHttpContextAccessor();
 
+// Health Checks
+var auditBaseUrl = builder.Configuration["AuditService:BaseUrl"] ?? string.Empty;
+builder.Services.AddHealthChecks()
+	.AddSqlServer(
+		builder.Configuration.GetConnectionString("DefaultConnection")!,
+		name: "sqlserver",
+		tags: ["db", "sql"])
+	.AddUrlGroup(
+		new Uri($"{auditBaseUrl}/health"),
+		name: "audit-service",
+		tags: ["service", "audit"]);
+
 // Swagger + JWT Auth
 builder.Services.AddSwaggerGen(c =>
 {
@@ -124,8 +135,8 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-// Middleware
-app.UseMiddleware<SessionTimeoutMiddleware>();
+// Global Exception Handler (primero para capturar todas las excepciones)
+app.UseMiddleware<GlobalExceptionMiddleware>();
 
 // Swagger
 if (app.Environment.IsDevelopment())
@@ -139,6 +150,9 @@ app.UseHttpsRedirection();
 app.UseCors("AllowFrontend");
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Middleware (debe ir después de UseAuthentication/UseAuthorization)
+app.UseMiddleware<SessionTimeoutMiddleware>();
 
 // Rutas
 app.MapControllers();
