@@ -1,4 +1,4 @@
-using FluentValidation;
+Ôªøusing FluentValidation;
 using Mapster;
 using MapsterMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -72,7 +72,7 @@ builder.Services.AddScoped<ISessionRepository, SessionRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IAuditService, AuditService>();
 
-// CORS configuration din·mica desde appsettings.json
+// CORS configuration din√°mica desde appsettings.json
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>();
 builder.Services.AddCors(options =>
 {
@@ -135,6 +135,25 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
+// MIGRACIONES EF
+using (var scope = app.Services.CreateScope())
+{
+	try
+	{
+		Log.Information("Running EF Core migrations...");
+
+		var db = scope.ServiceProvider.GetRequiredService<AuthDbContext>();
+		db.Database.Migrate();
+
+		Log.Information("Database migrations completed.");
+	}
+	catch (Exception ex)
+	{
+		Log.Error(ex, "Error ejecutando migraciones de base de datos");
+
+	}
+}
+
 // Global Exception Handler (primero para capturar todas las excepciones)
 app.UseMiddleware<GlobalExceptionMiddleware>();
 
@@ -151,7 +170,7 @@ app.UseCors("AllowFrontend");
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Middleware (debe ir despuÈs de UseAuthentication/UseAuthorization)
+// Middleware (debe ir despu√©s de UseAuthentication/UseAuthorization)
 app.UseMiddleware<SessionTimeoutMiddleware>();
 
 // Rutas
