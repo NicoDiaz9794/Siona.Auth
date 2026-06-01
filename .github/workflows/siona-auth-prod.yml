@@ -66,7 +66,7 @@ jobs:
       - name: Health Check PROD
         run: |
           echo "🔍 Checking health endpoint..."
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" ${{ secrets.APP_BASE_URL_PROD }}/health)
+          STATUS=$(curl -L -s -o /dev/null -w "%{http_code}" ${{ secrets.APP_BASE_URL_PROD }}/health)
 
           if [ "$STATUS" -ne 200 ]; then
             echo "❌ Health check failed: $STATUS"
