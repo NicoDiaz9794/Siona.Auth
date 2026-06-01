@@ -3,7 +3,7 @@ name: Siona Auth - QA
 on:
   push:
     branches:
-      - "Nicolas/Correccion-Codigo"
+      - "qa"
   workflow_dispatch:
 
 env:
