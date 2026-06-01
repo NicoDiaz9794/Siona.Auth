@@ -135,24 +135,6 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-// MIGRACIONES EF
-using (var scope = app.Services.CreateScope())
-{
-	try
-	{
-		Log.Information("Running EF Core migrations...");
-
-		var db = scope.ServiceProvider.GetRequiredService<AuthDbContext>();
-		db.Database.Migrate();
-
-		Log.Information("Database migrations completed.");
-	}
-	catch (Exception ex)
-	{
-		Log.Error(ex, "Error ejecutando migraciones de base de datos");
-
-	}
-}
 
 // Global Exception Handler (primero para capturar todas las excepciones)
 app.UseMiddleware<GlobalExceptionMiddleware>();
