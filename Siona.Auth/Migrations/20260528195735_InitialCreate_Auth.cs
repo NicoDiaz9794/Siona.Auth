@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Siona.Auth.Migrations
 {
     /// <inheritdoc />
-    public partial class Tables : Migration
+    public partial class InitialCreate_Auth : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
