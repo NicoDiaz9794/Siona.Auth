@@ -3,7 +3,7 @@ name: Siona Auth - PROD
 on:
   push:
     branches:
-      - "Nicolas/Correccion-Codigo"
+      - "main"
   workflow_dispatch:
 
 env:
