@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Siona.Auth.Migrations
 {
     /// <inheritdoc />
-    public partial class createTables : Migration
+    public partial class InitialCreate_Auth : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -36,7 +36,7 @@ namespace Siona.Auth.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "User_Sessions",
+                name: "UserSessions",
                 columns: table => new
                 {
                     SessionId = table.Column<int>(type: "int", nullable: false)
@@ -52,9 +52,9 @@ namespace Siona.Auth.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_User_Sessions", x => x.SessionId);
+                    table.PrimaryKey("PK_UserSessions", x => x.SessionId);
                     table.ForeignKey(
-                        name: "FK_User_Sessions_Users_UserId",
+                        name: "FK_UserSessions_Users_UserId",
                         column: x => x.UserId,
                         principalTable: "Users",
                         principalColumn: "UserId",
@@ -62,22 +62,22 @@ namespace Siona.Auth.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_User_Sessions_UserId",
-                table: "User_Sessions",
-                column: "UserId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Users_UserEmail",
                 table: "Users",
                 column: "UserEmail",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserSessions_UserId",
+                table: "UserSessions",
+                column: "UserId");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "User_Sessions");
+                name: "UserSessions");
 
             migrationBuilder.DropTable(
                 name: "Users");
