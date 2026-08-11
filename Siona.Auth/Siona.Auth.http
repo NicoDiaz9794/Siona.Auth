@@ -1,0 +1,6 @@
+@Siona.Auth_HostAddress = http://localhost:5122
+
+GET {{Siona.Auth_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
